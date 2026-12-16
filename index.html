@@ -1,0 +1,2112 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- PWA Metadata & Hosted Manifest / Icon -->
+  <meta name="theme-color" id="pwaThemeColor" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LESSO TZ" />
+  <link rel="manifest" id="pwaManifestLink" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" id="pwaAppleIcon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            industrial: {
+              950: '#070b14',
+              900: '#0f172a',
+              850: '#141e33',
+              800: '#1e293b',
+              700: '#334155',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #05080f;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body[data-theme="dark"] {
+      background-color: #05080f;
+      color: #f8fafc;
+    }
+
+    body[data-theme="light"] {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    body[data-theme="light"] #appShell {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body[data-theme="light"] header,
+    body[data-theme="light"] #bottomNav {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: #e2e8f0;
+      color: #0f172a;
+    }
+    body[data-theme="light"] .bg-industrial-800\/80,
+    body[data-theme="light"] .bg-industrial-800\/85,
+    body[data-theme="light"] .bg-industrial-800\/90 {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body[data-theme="light"] .bg-industrial-950,
+    body[data-theme="light"] .bg-industrial-950\/70,
+    body[data-theme="light"] .bg-industrial-950\/90 {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body[data-theme="light"] .text-white {
+      color: #0f172a;
+    }
+    body[data-theme="light"] .text-slate-200,
+    body[data-theme="light"] .text-slate-300 {
+      color: #1e293b;
+    }
+    body[data-theme="light"] .text-slate-400 {
+      color: #475569;
+    }
+    body[data-theme="light"] input[type="number"],
+    body[data-theme="light"] input[type="text"],
+    body[data-theme="light"] input[type="password"] {
+      background-color: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+
+    body[data-theme="sunlight"] {
+      background-color: #000000;
+      color: #ffffff;
+    }
+    body[data-theme="sunlight"] #appShell {
+      background-color: #000000;
+      border-color: #facc15;
+      color: #ffffff;
+    }
+    body[data-theme="sunlight"] header,
+    body[data-theme="sunlight"] #bottomNav {
+      background-color: #000000;
+      border-color: #facc15;
+    }
+    body[data-theme="sunlight"] .bg-industrial-800\/80,
+    body[data-theme="sunlight"] .bg-industrial-800\/85,
+    body[data-theme="sunlight"] .bg-industrial-800\/90 {
+      background-color: #090d16;
+      border-color: #fde047;
+    }
+    body[data-theme="sunlight"] .bg-industrial-950,
+    body[data-theme="sunlight"] .bg-industrial-950\/70,
+    body[data-theme="sunlight"] .bg-industrial-950\/90 {
+      background-color: #000000;
+      border-color: #facc15;
+    }
+    body[data-theme="sunlight"] input[type="number"],
+    body[data-theme="sunlight"] input[type="text"],
+    body[data-theme="sunlight"] input[type="password"] {
+      background-color: #000000;
+      color: #fde047;
+      border-color: #facc15;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body data-theme="dark" class="min-h-screen flex justify-center items-start sm:items-center sm:py-4 selection:bg-sky-500 selection:text-white">
+
+  <div id="appShell" class="w-full max-w-[480px] min-h-screen sm:min-h-[840px] sm:max-h-[920px] bg-industrial-900 sm:rounded-[30px] sm:border sm:border-slate-700/80 shadow-2xl flex flex-col relative overflow-hidden">
+
+    <!-- Toast Banner -->
+    <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+      <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md">
+        <span id="toastIcon"></span>
+        <span id="toastText"></span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIN SCREEN                                                          -->
+    <!-- ===================================================================== -->
+    <section id="loginScreen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-industrial-950 via-industrial-900 to-industrial-950 animate-view">
+      <div class="pt-3">
+        <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/25 border border-sky-400/30">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold tracking-widest uppercase text-sky-400 block">LESSO TZ Technology Development</span>
+              <h1 class="text-lg font-extrabold text-white tracking-tight leading-tight">Pipe Slotting Control</h1>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            v5.4
+          </span>
+        </div>
+
+        <button type="button" id="loginInstallBtn" onclick="openPwaInstallGuide()"
+          class="w-full mb-3 py-2.5 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span id="loginInstallBtnLabel">Install App to Home Screen</span>
+        </button>
+
+        <div id="loginLockBanner" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/50 text-rose-200 flex items-center gap-3 mb-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse shrink-0"></span>
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Operator Access Suspended</div>
+            <p id="loginLockMessage" class="text-[11px] text-rose-100/90 mt-0.5 leading-relaxed">
+              Operator access suspended — contact Eng. Ngauka
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="my-auto py-3">
+        <div class="bg-industrial-800/90 border border-slate-700/80 rounded-3xl p-5 shadow-xl">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Select Access Role</label>
+          <div class="grid grid-cols-2 gap-2 p-1.5 bg-industrial-950 rounded-2xl border border-slate-800 mb-4">
+            <button type="button" id="roleTabOperator" onclick="selectLoginRole('operator')"
+              class="py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-sky-600 text-white shadow-md">
+              <span>Floor Operator</span>
+              <span id="opTabStatusSub" class="text-[10px] font-normal opacity-85">Shop-Floor Setup</span>
+            </button>
+
+            <button type="button" id="roleTabAdmin" onclick="selectLoginRole('admin')"
+              class="py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all text-slate-400 hover:text-white">
+              <span>Supervisor / Admin</span>
+              <span class="text-[10px] font-normal opacity-85">Eng. Ngauka</span>
+            </button>
+          </div>
+
+          <div id="operatorLockoutPanel" class="hidden rounded-2xl bg-gradient-to-b from-rose-950/90 to-red-950/80 border-2 border-rose-500/70 p-5 text-center space-y-3 my-2">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-rose-500/30 border border-rose-400/40 text-[10px] font-extrabold uppercase tracking-widest text-rose-200">
+                SYSTEM LOCKED BY SUPERVISOR
+              </span>
+              <h2 class="text-base font-extrabold text-white mt-3">Floor Operator Access Disabled</h2>
+              <p id="lockoutScreenReason" class="text-xs text-rose-200 mt-2 leading-relaxed bg-black/30 rounded-xl p-3 border border-rose-500/30">
+                Operator access suspended — contact Eng. Ngauka
+              </p>
+            </div>
+            <button type="button" onclick="selectLoginRole('admin')"
+              class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition-all">
+              Switch to Supervisor / Admin Login →
+            </button>
+          </div>
+
+          <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+            <div>
+              <label for="loginUsername" class="block text-xs font-semibold text-slate-300 mb-1">Operator / User Name</label>
+              <input id="loginUsername" type="text" required autocomplete="off"
+                class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-2xl px-4 py-3 text-sm font-semibold text-white outline-none transition-all"
+                placeholder="Enter name" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="loginPin" class="block text-xs font-semibold text-slate-300">Master Security PIN</label>
+                <span id="roleAccessHint" class="text-[11px] text-sky-400 font-medium">Master Operator PIN</span>
+              </div>
+              <input id="loginPin" type="password" inputmode="numeric" maxlength="8" required
+                class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 rounded-2xl px-4 py-3 text-base font-mono tracking-[0.35em] font-bold text-white outline-none transition-all text-center"
+                placeholder="••••" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button type="button" onclick="appendPinDigit('1')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">1</button>
+              <button type="button" onclick="appendPinDigit('2')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">2</button>
+              <button type="button" onclick="appendPinDigit('3')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">3</button>
+              <button type="button" onclick="appendPinDigit('4')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">4</button>
+              <button type="button" onclick="appendPinDigit('5')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">5</button>
+              <button type="button" onclick="appendPinDigit('6')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">6</button>
+              <button type="button" onclick="appendPinDigit('7')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">7</button>
+              <button type="button" onclick="appendPinDigit('8')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">8</button>
+              <button type="button" onclick="appendPinDigit('9')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">9</button>
+              <button type="button" onclick="clearPinDigits()" class="py-2.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 active:scale-95 border border-rose-800/50 text-xs font-bold text-rose-300 transition-all">CLR</button>
+              <button type="button" onclick="appendPinDigit('0')" class="py-2.5 rounded-xl bg-industrial-950 hover:bg-slate-800 active:scale-95 border border-slate-800 font-mono text-base font-bold text-white transition-all">0</button>
+              <button type="button" onclick="backspacePinDigit()" class="py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-slate-300 transition-all">⌫</button>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 active:scale-[0.99] text-white font-bold text-sm tracking-wide shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2 mt-1">
+              <span>ACCESS CONTROL SYSTEM</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="text-center pb-2 space-y-1">
+        <p id="loginLiveSyncStatus" class="text-[11px] font-mono text-sky-400">Live Online Kill Switch: Connecting...</p>
+        <p class="text-[11px] text-slate-500">
+          LESSO TZ Technology Development Company • Group B Engineering
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION                                                      -->
+    <!-- ===================================================================== -->
+    <section id="mainApp" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+
+      <header class="px-4 py-3 bg-industrial-950/95 border-b border-slate-800 flex items-center justify-between shrink-0 z-20">
+        <button type="button" onclick="openProfileModal()" title="Customize Display Name &amp; Theme"
+          class="flex items-center gap-2.5 min-w-0 text-left rounded-2xl pr-2 py-1 hover:bg-slate-800/60 active:scale-[0.99] transition-all">
+          <div id="userRoleBadgeIcon" class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-1.5">
+              <span id="headerUserName" class="text-sm font-bold text-white truncate">Operator</span>
+              <span id="headerRoleTag" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                Operator
+              </span>
+            </div>
+            <p id="headerLiveChannelPill" class="text-[11px] font-mono text-sky-400 truncate">Sync: LESSO-TZ-LINE1</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnPwaInstall" onclick="openPwaInstallGuide()" title="Install App on Device"
+            class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span id="pwaInstallBtnLabel">Install</span>
+          </button>
+          <button type="button" onclick="resetOperatingInputs()" title="Reset Inputs"
+            class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 active:scale-95 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+          <button type="button" onclick="logoutUser()"
+            class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="tabViewport" class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
+
+        <!-- TAB 1: SETUP & STEPS -->
+        <div id="viewSetup" class="space-y-4 animate-view">
+          <div id="modeStatusCard" class="p-3.5 rounded-2xl border flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="modeStatusDot" class="w-3 h-3 rounded-full shrink-0"></div>
+              <div>
+                <div id="modeStatusTitle" class="text-xs font-extrabold uppercase tracking-wider">DOUBLE-SAW ACTIVE</div>
+                <div id="modeStatusSub" class="text-[11px] opacity-85">Both Saw 1 &amp; Saw 2 synchronized</div>
+              </div>
+            </div>
+            <span id="totalSlotsBadge" class="px-3 py-1 rounded-xl font-mono text-xs font-bold bg-black/25">8 Slots</span>
+          </div>
+
+          <div class="bg-industrial-800/80 border border-slate-700/80 rounded-3xl p-4 space-y-4 shadow-lg">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                Machine Setup Inputs
+              </h2>
+              <span id="pipeRangeLabel" class="text-[11px] font-mono text-slate-400">1,000 – 6,000 mm</span>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="inputPipeLength" class="text-xs font-semibold text-slate-200">1. Pipe Length (mm)</label>
+                <span id="workAreaReadout" class="text-[11px] font-mono text-sky-400">Work Area: 2,600.0 mm</span>
+              </div>
+              <div class="relative flex items-center">
+                <input id="inputPipeLength" type="number" inputmode="numeric" min="1000" max="6000" step="10" value="3000"
+                  oninput="onMachineInputChange()"
+                  class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 rounded-2xl pl-4 pr-14 py-3.5 text-xl font-mono font-bold text-white outline-none transition-all" />
+                <span class="absolute right-4 text-xs font-mono font-bold text-slate-400">mm</span>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1.5 mt-2.5">
+                <button type="button" onclick="setPipePreset(2000)" class="preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-industrial-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all" data-val="2000">2,000</button>
+                <button type="button" onclick="setPipePreset(3000)" class="preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-sky-600 text-white border border-sky-400 transition-all" data-val="3000">3,000</button>
+                <button type="button" onclick="setPipePreset(4000)" class="preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-industrial-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all" data-val="4000">4,000</button>
+                <button type="button" onclick="setPipePreset(5000)" class="preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-industrial-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all" data-val="5000">5,000</button>
+                <button type="button" onclick="setPipePreset(6000)" class="preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-industrial-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all" data-val="6000">6,000</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="inputGap" class="block text-xs font-semibold text-slate-300 mb-1.5">2. Gap Distance (mm)</label>
+                <div class="relative flex items-center">
+                  <input id="inputGap" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="40.0"
+                    oninput="onMachineInputChange()"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 rounded-2xl pl-3.5 pr-10 py-3 text-base font-mono font-bold text-white outline-none transition-all" />
+                  <span class="absolute right-3 text-[11px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="inputSaw1Ref" class="block text-xs font-semibold text-slate-300 mb-1.5">3. Machine Orig. Point</label>
+                <div class="relative flex items-center">
+                  <input id="inputSaw1Ref" type="number" inputmode="decimal" step="0.1" value="77.4"
+                    oninput="onMachineInputChange()"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 rounded-2xl pl-3.5 pr-10 py-3 text-base font-mono font-bold text-white outline-none transition-all" />
+                  <span class="absolute right-3 text-[11px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Setup Summary &amp; Initial Set Points</h3>
+              <button type="button" onclick="copySetupSummary()" class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-500/30 text-[11px] font-bold text-sky-300 hover:bg-sky-500/25 flex items-center gap-1.5 active:scale-95 transition-all">
+                Copy Setup Sheet
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-gradient-to-b from-sky-950/75 to-industrial-800 border border-sky-500/40 rounded-3xl p-4 shadow-lg">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">SAW 1</span>
+                  <span id="heroSaw1LocBadge" class="text-[11px] font-mono font-semibold text-sky-200">Loc #1</span>
+                </div>
+                <div class="text-[11px] text-slate-400">Initial Set Point</div>
+                <div id="heroSaw1Start" class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5">77.4 <span class="text-xs font-normal text-slate-400">mm</span></div>
+                <div class="mt-3 pt-2.5 border-t border-sky-500/20 flex items-center justify-between">
+                  <span class="text-[11px] text-slate-400">Double Steps:</span>
+                  <span id="heroSaw1Steps" class="text-sm font-mono font-bold text-sky-300">4 Steps</span>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[11px] text-slate-400">Locations:</span>
+                  <span id="heroSaw1Range" class="text-[11px] font-mono text-slate-200">#1 – #4</span>
+                </div>
+              </div>
+
+              <div id="heroSaw2Card" class="bg-gradient-to-b from-emerald-950/75 to-industrial-800 border border-emerald-500/40 rounded-3xl p-4 shadow-lg transition-all">
+                <div class="flex items-center justify-between mb-2">
+                  <span id="heroSaw2Tag" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">SAW 2</span>
+                  <span id="heroSaw2LocBadge" class="text-[11px] font-mono font-semibold text-emerald-200">Loc #5</span>
+                </div>
+                <div class="text-[11px] text-slate-400">Initial Set Point</div>
+                <div id="heroSaw2Start" class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5">140.4 <span class="text-xs font-normal text-slate-400">mm</span></div>
+                <div class="mt-3 pt-2.5 border-t border-emerald-500/20 flex items-center justify-between">
+                  <span class="text-[11px] text-slate-400">Double Steps:</span>
+                  <span id="heroSaw2Steps" class="text-sm font-mono font-bold text-emerald-300">4 Steps</span>
+                </div>
+                <div class="flex items-center justify-between mt-1">
+                  <span class="text-[11px] text-slate-400">Locations:</span>
+                  <span id="heroSaw2Range" class="text-[11px] font-mono text-slate-200">#5 – #8</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-industrial-800/80 border border-slate-700/80 rounded-2xl p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-400">Single-Saw Mode (1 Saw Active)</div>
+                <div class="text-xs font-bold text-white mt-0.5">
+                  <span id="singleModeStepsText" class="font-mono text-sky-400">8 Steps</span> starting at <span id="singleModeStartText" class="font-mono text-white">77.4 mm</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Step Pitch</div>
+                <div id="pitchSummaryText" class="text-xs font-mono font-bold text-sky-300 mt-0.5">328.0 mm</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-industrial-800/85 border border-slate-700/80 rounded-3xl p-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Step-by-Step Machine Coordinates</h3>
+                <p id="inlineStepSubtitle" class="text-[11px] text-slate-400 mt-0.5">All carriage positions for operator entry</p>
+              </div>
+              <span id="inlinePipeBadge" class="px-2.5 py-1 rounded-xl bg-industrial-950 border border-slate-800 font-mono text-xs font-bold text-sky-400">3,000 mm</span>
+            </div>
+
+            <div class="bg-industrial-950 p-1 rounded-2xl border border-slate-800 grid grid-cols-2 gap-1">
+              <button type="button" id="inlineBtnDouble" onclick="switchScheduleMode('double')"
+                class="py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all">
+                Double-Saw Steps
+              </button>
+              <button type="button" id="inlineBtnSingle" onclick="switchScheduleMode('single')"
+                class="py-2 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+                Single-Saw Steps
+              </button>
+            </div>
+
+            <div id="inlineStepsTableContainer" class="overflow-x-auto rounded-2xl border border-slate-800"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STEP CARDS -->
+        <div id="viewSteps" class="hidden space-y-4 animate-view">
+          <div class="bg-industrial-950 p-1.5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-1.5">
+            <button type="button" id="btnScheduleDouble" onclick="switchScheduleMode('double')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all">
+              Double-Saw Schedule
+            </button>
+            <button type="button" id="btnScheduleSingle" onclick="switchScheduleMode('single')"
+              class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
+              Single-Saw Schedule
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h2 id="scheduleHeaderTitle" class="text-sm font-bold text-white">Synchronized Dual-Saw Steps</h2>
+              <p id="scheduleHeaderSub" class="text-[11px] text-slate-400">Non-colliding equal-split carriage positions</p>
+            </div>
+            <span id="schedulePipePill" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 font-mono text-xs font-bold text-sky-400">3,000 mm</span>
+          </div>
+
+          <div id="stepsListContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB 3: DIAGRAM -->
+        <div id="viewDiagram" class="hidden space-y-4 animate-view">
+          <div class="bg-industrial-800/80 border border-slate-700/80 rounded-3xl p-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-white">Live Scaled Pipe Slotting Layout</h2>
+                <p id="diagramSubtitle" class="text-[11px] text-slate-400">3,000 mm Pipe • 8 Slotted Zones</p>
+              </div>
+              <span id="diagramModeBadge" class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Dual-Saw</span>
+            </div>
+
+            <div class="bg-industrial-950 rounded-2xl border border-slate-800 p-3 overflow-hidden">
+              <svg id="pipeSchematicSvg" viewBox="0 0 420 215" class="w-full h-auto select-none"></svg>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+              <div class="flex items-center gap-2 bg-industrial-950/70 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="w-3 h-3 rounded-sm bg-rose-500/80 border border-rose-400 shrink-0"></span>
+                <span class="text-slate-300">End Safety Margins</span>
+              </div>
+              <div class="flex items-center gap-2 bg-industrial-950/70 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="w-3 h-3 rounded-sm bg-sky-500 shrink-0"></span>
+                <span class="text-slate-300">Saw 1 Cutting Zone</span>
+              </div>
+              <div class="flex items-center gap-2 bg-industrial-950/70 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="w-3 h-3 rounded-sm bg-emerald-500 shrink-0"></span>
+                <span class="text-slate-300">Saw 2 Cutting Zone</span>
+              </div>
+              <div class="flex items-center gap-2 bg-industrial-950/70 px-3 py-2 rounded-xl border border-slate-800">
+                <span class="w-3 h-3 rounded-sm bg-amber-400 shrink-0"></span>
+                <span class="text-slate-300">Unused Tail Allowance</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-industrial-800/80 border border-slate-700/80 rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Zone Boundary Summary</h3>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1.5 border-b border-slate-700/60">
+                <span class="text-slate-400">Leading Unslotted Margin</span>
+                <span id="diagLeadMargin" class="font-mono font-bold text-slate-200">0.0 – 200.0 mm</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-700/60">
+                <span class="text-slate-400">Active Slotting Envelope</span>
+                <span id="diagWorkEnvelope" class="font-mono font-bold text-sky-400">200.0 – 2,800.0 mm</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-700/60">
+                <span class="text-slate-400">Unused Tail Allowance</span>
+                <span id="diagTailAllowance" class="font-mono font-bold text-amber-300">16.0 mm</span>
+              </div>
+              <div class="flex justify-between py-1">
+                <span class="text-slate-400">Trailing Unslotted Margin</span>
+                <span id="diagTrailMargin" class="font-mono font-bold text-slate-200">2,800.0 – 3,000.0 mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ADMIN -->
+        <div id="viewAdmin" class="hidden space-y-4 animate-view">
+          <div id="adminLockControlCard" class="rounded-3xl p-4 border-2 transition-all space-y-3.5 shadow-xl bg-industrial-800/90 border-amber-500/50">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Operator Lock &amp; Live Kill Switch</h2>
+                <p id="cloudSyncStatusText" class="text-[11px] text-sky-400 font-mono">Connecting live cloud sync...</p>
+              </div>
+              <span id="adminLockStateBadge" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                OPERATOR: UNLOCKED
+              </span>
+            </div>
+
+            <div>
+              <label for="adminChannelKeyInput" class="block text-[11px] font-semibold text-slate-300 mb-1">Live Kill Switch Channel ID (Must Match All Phones)</label>
+              <div class="flex gap-2">
+                <input id="adminChannelKeyInput" type="text"
+                  class="flex-1 bg-industrial-950 border border-sky-500/40 focus:border-sky-400 rounded-xl px-3 py-2 text-xs font-mono text-white outline-none"
+                  placeholder="LESSO-TZ-LINE1" />
+                <button type="button" onclick="applyLiveChannelKey()"
+                  class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all">
+                  Sync Now
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between bg-industrial-950 p-3.5 rounded-2xl border border-slate-800">
+              <div>
+                <div class="text-xs font-bold text-white">Live Kill Switch (Lock Operators)</div>
+                <div class="text-[11px] text-slate-400">Logs out &amp; locks all operators on this channel</div>
+              </div>
+              <button type="button" id="toggleOperatorLockBtn" onclick="toggleOperatorLock()" role="switch" aria-checked="false"
+                class="w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors duration-200 flex items-center focus:outline-none">
+                <span id="toggleOperatorLockKnob" class="w-6 h-6 rounded-full bg-white shadow-md transform transition-transform duration-200 translate-x-0"></span>
+              </button>
+            </div>
+
+            <div>
+              <label for="adminLockReasonInput" class="block text-[11px] font-semibold text-slate-300 mb-1">Lockout Screen Notice Message</label>
+              <input id="adminLockReasonInput" type="text" oninput="updateLockReasonText()"
+                class="w-full bg-industrial-950 border border-slate-700 focus:border-rose-400 rounded-xl px-3.5 py-2.5 text-xs font-medium text-white outline-none"
+                placeholder="Operator access suspended — contact Eng. Ngauka" />
+            </div>
+
+            <div class="space-y-2 pt-0.5">
+              <button type="button" onclick="oneTapLockAndSignOut()"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 active:scale-[0.99] text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-rose-900/40 transition-all">
+                Activate Kill Switch &amp; Sign Out
+              </button>
+
+              <button type="button" onclick="exportLockedOfflineHtml()"
+                class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-amber-300 border border-amber-500/40 font-extrabold text-xs uppercase tracking-wider transition-all">
+                Export Locked Offline File (.html)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-industrial-800/85 border border-slate-700/80 rounded-3xl p-4 space-y-3.5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-white">Calibrated Machine Constants</h2>
+              <button type="button" onclick="restoreFactoryCalibration()" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300">
+                Reset Factory
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="adminOffset12" class="block text-[11px] font-semibold text-amber-300 mb-1">Saw 1–2 Origin Offset</label>
+                <div class="relative flex items-center">
+                  <input id="adminOffset12" type="number" step="0.1" value="1249.0"
+                    class="w-full bg-industrial-950 border border-amber-500/40 focus:border-amber-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none" />
+                  <span class="absolute right-2.5 text-[10px] font-mono text-slate-400">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="adminSlotWidth" class="block text-[11px] font-semibold text-slate-300 mb-1">Slot Width (30 Knives)</label>
+                <div class="relative flex items-center">
+                  <input id="adminSlotWidth" type="number" step="0.1" value="288.0"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none" />
+                  <span class="absolute right-2.5 text-[10px] font-mono text-slate-400">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="adminEndMargin" class="block text-[11px] font-semibold text-slate-300 mb-1">End Neglected Margin</label>
+                <div class="relative flex items-center">
+                  <input id="adminEndMargin" type="number" step="1" value="200.0"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none" />
+                  <span class="absolute right-2.5 text-[10px] font-mono text-slate-400">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="adminMinPipe" class="block text-[11px] font-semibold text-slate-300 mb-1">Min Pipe Length</label>
+                <div class="relative flex items-center">
+                  <input id="adminMinPipe" type="number" step="50" value="1000"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none" />
+                  <span class="absolute right-2.5 text-[10px] font-mono text-slate-400">mm</span>
+                </div>
+              </div>
+
+              <div class="col-span-2">
+                <label for="adminMaxPipe" class="block text-[11px] font-semibold text-slate-300 mb-1">Max Pipe Length</label>
+                <div class="relative flex items-center">
+                  <input id="adminMaxPipe" type="number" step="50" value="6000"
+                    class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-400 rounded-xl pl-3 pr-9 py-2.5 text-sm font-mono font-bold text-white outline-none" />
+                  <span class="absolute right-2.5 text-[10px] font-mono text-slate-400">mm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-industrial-800/85 border border-slate-700/80 rounded-3xl p-4 space-y-3 shadow-lg">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Master PIN Management</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Updating Master Operator PIN signs out active operators immediately.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="adminOperatorPin" class="block text-[11px] font-semibold text-slate-300 mb-1">Master Operator PIN</label>
+                <input id="adminOperatorPin" type="text" inputmode="numeric" maxlength="8" value="1234"
+                  class="w-full bg-industrial-950 border border-sky-500/40 focus:border-sky-400 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-white outline-none text-center tracking-widest" />
+              </div>
+              <div>
+                <label for="adminSupervisorPin" class="block text-[11px] font-semibold text-amber-300 mb-1">Master Supervisor PIN</label>
+                <input id="adminSupervisorPin" type="text" inputmode="numeric" maxlength="8" value="2026"
+                  class="w-full bg-industrial-950 border border-amber-500/40 focus:border-amber-400 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-white outline-none text-center tracking-widest" />
+              </div>
+            </div>
+
+            <button type="button" onclick="saveAdminSettings()"
+              class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all">
+              Save Calibration &amp; Master PINs
+            </button>
+          </div>
+
+          <div class="bg-industrial-800/85 border border-slate-700/80 rounded-3xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Governing Kinematic Equations</h3>
+            <div class="bg-industrial-950 rounded-2xl p-3.5 border border-slate-800 font-mono text-[11px] space-y-2 text-slate-300 leading-relaxed">
+              <div>L_work = L_pipe − (2 × <span id="eqMargin">200.0</span>)</div>
+              <div>P = <span id="eqSlot">288.0</span> + G_gap</div>
+              <div>N = floor((L_work + G_gap) / P)</div>
+              <div class="text-sky-300">X_Saw1(k) = Ref_1 + (k − 1) × P</div>
+              <div class="text-emerald-300">X_Saw2(k) = [Ref_1 + (k − 1) × P] − <span id="eqOffset">1249.0</span></div>
+              <div>N_1 = ceil(N / 2), N_2 = floor(N / 2)</div>
+              <div>Saw2_Init = X_Saw2(N_1 + 1)</div>
+            </div>
+          </div>
+
+          <div class="bg-industrial-800/85 border border-slate-700/80 rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-white">Standard Pipe Verification Matrix</h3>
+              <span class="text-[10px] font-mono text-slate-400">1,000–6,000 mm</span>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+              <table class="w-full text-left border-collapse font-mono text-[11px]">
+                <thead>
+                  <tr class="bg-industrial-950 text-slate-400 border-b border-slate-800">
+                    <th class="py-2.5 px-2.5">Pipe</th>
+                    <th class="py-2.5 px-2 text-center">Slots</th>
+                    <th class="py-2.5 px-2 text-sky-400">Saw 1</th>
+                    <th class="py-2.5 px-2.5 text-emerald-400">Saw 2 Start</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLookupBody" class="divide-y divide-slate-800/80 bg-industrial-900/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav id="bottomNav" class="absolute bottom-0 inset-x-0 bg-industrial-950/95 backdrop-blur-md border-t border-slate-800 px-3 py-2 flex items-center justify-around z-30">
+        <button type="button" onclick="switchTab('setup')" id="navBtn-setup"
+          class="nav-item flex-1 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-sky-400 bg-sky-500/10 transition-all">
+          <span class="text-[11px] font-bold">Setup &amp; Steps</span>
+        </button>
+        <button type="button" onclick="switchTab('steps')" id="navBtn-steps"
+          class="nav-item flex-1 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+          <span class="text-[11px] font-bold">Step Cards</span>
+        </button>
+        <button type="button" onclick="switchTab('diagram')" id="navBtn-diagram"
+          class="nav-item flex-1 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200 transition-all">
+          <span class="text-[11px] font-bold">Diagram</span>
+        </button>
+        <button type="button" onclick="switchTab('admin')" id="navBtn-admin"
+          class="nav-item hidden flex-1 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-amber-300 transition-all">
+          <span class="text-[11px] font-bold">Admin</span>
+        </button>
+      </nav>
+
+      <!-- Profile Preferences Modal -->
+      <div id="profileModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-[440px] bg-industrial-800 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl animate-view">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">Operator Profile &amp; Display</h3>
+              <p class="text-[11px] text-slate-400">Personalize display name &amp; floor screen theme</p>
+            </div>
+            <button type="button" onclick="closeProfileModal()" class="p-2 rounded-xl bg-industrial-950 text-slate-400 hover:text-white border border-slate-800">✕</button>
+          </div>
+
+          <div>
+            <label for="profileDisplayName" class="block text-xs font-semibold text-slate-300 mb-1.5">Display Name</label>
+            <input id="profileDisplayName" type="text" maxlength="32"
+              class="w-full bg-industrial-950 border border-slate-700 focus:border-sky-500 rounded-2xl px-4 py-3 text-sm font-semibold text-white outline-none"
+              placeholder="Enter operator display name" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Display Theme</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="themeOpt-dark" onclick="selectProfileTheme('dark')"
+                class="py-2.5 px-2 rounded-xl text-xs font-bold bg-sky-600 text-white border border-sky-400 transition-all">Workshop Dark</button>
+              <button type="button" id="themeOpt-light" onclick="selectProfileTheme('light')"
+                class="py-2.5 px-2 rounded-xl text-xs font-bold bg-industrial-950 text-slate-300 border border-slate-800 transition-all">Industrial Light</button>
+              <button type="button" id="themeOpt-sunlight" onclick="selectProfileTheme('sunlight')"
+                class="py-2.5 px-2 rounded-xl text-xs font-bold bg-industrial-950 text-slate-300 border border-slate-800 transition-all">High-Contrast</button>
+            </div>
+          </div>
+
+          <div class="bg-industrial-950/90 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>Master Access PIN</span>
+            <span class="font-semibold text-sky-400">Managed by Supervisor</span>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeProfileModal()" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-all">Cancel</button>
+            <button type="button" onclick="saveProfilePreferences()" class="flex-1 py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white shadow-lg shadow-sky-600/25 transition-all">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PWA Install & Home Screen Modal -->
+      <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+        <div class="w-full max-w-[440px] bg-industrial-800 border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl animate-view">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-mono text-xs font-extrabold">
+                PWA
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Install LESSO TZ Control</h3>
+                <p id="pwaModalSubtitle" class="text-[11px] text-slate-400">Add app icon to Home Screen or App Drawer</p>
+              </div>
+            </div>
+            <button type="button" onclick="closePwaInstallGuide()" class="p-2 rounded-xl bg-industrial-950 text-slate-400 hover:text-white border border-slate-800">✕</button>
+          </div>
+
+          <div id="pwaDirectPromptBox" class="hidden bg-sky-950/60 border border-sky-500/40 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold text-sky-200">Device Installer Ready</div>
+            <p class="text-[11px] text-slate-300">Install directly as a standalone app window on this device.</p>
+            <button type="button" onclick="triggerPwaInstallPrompt()"
+              class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition-all">
+              Install App Now
+            </button>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="bg-industrial-950/90 border border-slate-800 rounded-2xl p-3 space-y-1">
+              <div class="font-bold text-emerald-400">Android (Chrome / Edge)</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Tap menu (<span class="font-mono">⋮</span>) and choose <strong class="text-white">Install app</strong> or <strong class="text-white">Add to Home screen</strong>.</p>
+            </div>
+            <div class="bg-industrial-950/90 border border-slate-800 rounded-2xl p-3 space-y-1">
+              <div class="font-bold text-sky-400">iPhone / iPad (Safari)</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Tap <strong class="text-white">Share</strong>, scroll down, tap <strong class="text-white">Add to Home Screen</strong>, then tap <strong class="text-white">Add</strong>.</p>
+            </div>
+            <div class="bg-industrial-950/90 border border-slate-800 rounded-2xl p-3 space-y-1">
+              <div class="font-bold text-amber-300">Desktop (Chrome / Edge)</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Click the <strong class="text-white">Install</strong> icon in the address bar or browser menu &rarr; <strong class="text-white">Install LESSO TZ Control</strong>.</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="closePwaInstallGuide()"
+            class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-all">
+            Close
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- Standard Self-Contained Script with Real-Time Cross-Device Kill Switch Sync -->
+  <script>
+    (function () {
+      const DEFAULT_LOCKED = false;
+      const DEFAULT_LOCK_REASON = 'Operator access suspended — contact Eng. Ngauka';
+      const DEFAULT_CHANNEL_KEY = 'LESSO-TZ-LINE1';
+      const STORAGE_CHANNEL_KEY = 'lesso_tz_kill_channel_v2';
+      const STORAGE_LOCK_CACHE_PREFIX = 'lesso_tz_live_lock_v2_';
+      const STORAGE_CFG_KEY = 'lesso_tz_saved_cfg_v2';
+      const POLL_INTERVAL_MS = 2500;
+
+      const FACTORY_DEFAULTS = {
+        slotWidth: 288.0,
+        endMargin: 200.0,
+        offset12: 1249.0,
+        minPipe: 1000,
+        maxPipe: 6000,
+        adminUser: 'Eng. Ngauka',
+        adminPin: '2026',
+        operatorUser: 'Operator',
+        operatorPin: '1234',
+      };
+
+      function loadSavedCfg() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return Object.assign({}, FACTORY_DEFAULTS, parsed);
+            }
+          }
+        } catch (_e) {}
+        return Object.assign({}, FACTORY_DEFAULTS);
+      }
+
+      function saveCfgLocally(nextCfg) {
+        try {
+          localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(nextCfg));
+        } catch (_e) {}
+      }
+
+      let cfg = loadSavedCfg();
+      let channelKey = DEFAULT_CHANNEL_KEY;
+      let lockState = {
+        isLocked: DEFAULT_LOCKED,
+        reason: DEFAULT_LOCK_REASON,
+        updatedAt: 0,
+      };
+      let draftTheme = 'dark';
+      let toastTimer = null;
+      let deferredPwaPrompt = null;
+      let liveSyncTimer = null;
+      let broadcastChan = null;
+
+      const state = {
+        isAuthenticated: false,
+        role: 'operator',
+        username: 'Operator',
+        theme: 'dark',
+        selectedLoginRole: 'operator',
+        activeTab: 'setup',
+        scheduleMode: 'double',
+        pipeLength: 3000,
+        gapDistance: 40.0,
+        saw1Datum: 77.4,
+      };
+
+      function showToast(message, type) {
+        const banner = document.getElementById('toastBanner');
+        const content = document.getElementById('toastContent');
+        const icon = document.getElementById('toastIcon');
+        const text = document.getElementById('toastText');
+        if (!banner || !content || !icon || !text) return;
+
+        const styles = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+          warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+          info: 'bg-slate-900/95 border-sky-500/50 text-sky-200',
+        };
+        const icons = { success: '✓', error: '✕', warning: '!', info: 'i' };
+
+        content.className = 'px-4 py-3 rounded-2xl shadow-2xl border text-xs font-semibold flex items-center gap-2.5 backdrop-blur-md ' + (styles[type] || styles.info);
+        icon.textContent = icons[type] || icons.info;
+        text.textContent = message;
+
+        banner.classList.remove('opacity-0', '-translate-y-3', 'pointer-events-none');
+        banner.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('opacity-0', '-translate-y-3', 'pointer-events-none');
+          banner.classList.remove('opacity-100', 'translate-y-0');
+        }, 3000);
+      }
+
+      function sanitizeChannelKey(raw) {
+        const cleaned = String(raw || DEFAULT_CHANNEL_KEY)
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '');
+        return cleaned || DEFAULT_CHANNEL_KEY;
+      }
+
+      // Uses ntfy.sh public CORS-enabled pub/sub topic with cached message history (?poll=1&since=all)
+      // Works reliably across all phones/networks without API keys or CORS blocks!
+      function getNtfyTopicUrl(key) {
+        const topic = 'lesso_tz_slotting_ctrl_' + key.toLowerCase();
+        return 'https://ntfy.sh/' + encodeURIComponent(topic);
+      }
+
+      function setSyncStatusLabels(statusText, isLive) {
+        const loginLabel = document.getElementById('loginLiveSyncStatus');
+        const adminLabel = document.getElementById('cloudSyncStatusText');
+        const headerPill = document.getElementById('headerLiveChannelPill');
+        if (loginLabel) {
+          loginLabel.textContent = statusText;
+          loginLabel.className = 'text-[11px] font-mono ' + (isLive ? 'text-emerald-400' : 'text-amber-300');
+        }
+        if (adminLabel) {
+          adminLabel.textContent = statusText;
+          adminLabel.className = 'text-[11px] font-mono ' + (isLive ? 'text-emerald-400' : 'text-amber-300');
+        }
+        if (headerPill) {
+          headerPill.textContent = (isLive ? '● LIVE: ' : '○ ') + channelKey;
+          headerPill.className = 'text-[11px] font-mono truncate ' + (isLive ? 'text-emerald-400' : 'text-amber-300');
+        }
+      }
+
+      function saveLocalLockSnapshot(key, stateObj) {
+        try {
+          localStorage.setItem(
+            STORAGE_LOCK_CACHE_PREFIX + key,
+            JSON.stringify({
+              isLocked: Boolean(stateObj.isLocked),
+              reason: stateObj.reason || DEFAULT_LOCK_REASON,
+              updatedAt: stateObj.updatedAt || Date.now(),
+            })
+          );
+        } catch (_e) {}
+      }
+
+      function loadLocalLockSnapshot(key) {
+        try {
+          const raw = localStorage.getItem(STORAGE_LOCK_CACHE_PREFIX + key);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function applyIncomingRemoteLockState(incoming, notifyUser) {
+        if (!incoming || typeof incoming.isLocked !== 'boolean') return;
+        const incomingTs = Number(incoming.updatedAt) || 0;
+        if (incomingTs > 0 && lockState.updatedAt > 0 && incomingTs < lockState.updatedAt) {
+          return;
+        }
+
+        const nextReason = (incoming.reason && String(incoming.reason).trim()) || DEFAULT_LOCK_REASON;
+        const changed = lockState.isLocked !== incoming.isLocked || lockState.reason !== nextReason;
+
+        let pinChangedForActiveOperator = false;
+        if (incoming.operatorPin && String(incoming.operatorPin).trim().length >= 4) {
+          const remoteOpPin = String(incoming.operatorPin).trim();
+          if (cfg.operatorPin !== remoteOpPin) {
+            cfg.operatorPin = remoteOpPin;
+            saveCfgLocally(cfg);
+            if (state.isAuthenticated && state.role === 'operator') {
+              pinChangedForActiveOperator = true;
+            }
+          }
+        }
+        if (incoming.adminPin && String(incoming.adminPin).trim().length >= 4) {
+          const remoteAdPin = String(incoming.adminPin).trim();
+          if (cfg.adminPin !== remoteAdPin) {
+            cfg.adminPin = remoteAdPin;
+            saveCfgLocally(cfg);
+          }
+        }
+
+        lockState.isLocked = incoming.isLocked;
+        lockState.reason = nextReason;
+        if (incomingTs > 0) lockState.updatedAt = incomingTs;
+        saveLocalLockSnapshot(channelKey, lockState);
+
+        if (state.role === 'admin' && state.isAuthenticated) {
+          syncAdminLockCardUI();
+        } else {
+          refreshLoginLockUI();
+          if (lockState.isLocked && state.isAuthenticated && state.role === 'operator') {
+            window.logoutUser();
+            showToast('LOCKED: ' + lockState.reason, 'error');
+          } else if (pinChangedForActiveOperator) {
+            window.logoutUser();
+            showToast('Master Operator PIN changed by Supervisor. Sign in again.', 'warning');
+          } else if (changed && notifyUser) {
+            showToast(
+              lockState.isLocked ? 'Live Kill Switch ON: Operators locked' : 'Live Kill Switch OFF: Operators unlocked',
+              lockState.isLocked ? 'warning' : 'success'
+            );
+          }
+        }
+      }
+
+      async function pushLiveLockState(nextLocked, nextReason) {
+        const nowTs = Date.now();
+        const payload = {
+          isLocked: Boolean(nextLocked),
+          reason: (nextReason && String(nextReason).trim()) || DEFAULT_LOCK_REASON,
+          operatorPin: cfg.operatorPin,
+          adminPin: cfg.adminPin,
+          updatedAt: nowTs,
+        };
+        lockState.isLocked = payload.isLocked;
+        lockState.reason = payload.reason;
+        lockState.updatedAt = nowTs;
+        saveLocalLockSnapshot(channelKey, payload);
+        saveCfgLocally(cfg);
+
+        if (broadcastChan) {
+          try {
+            broadcastChan.postMessage({ channelKey: channelKey, payload: payload });
+          } catch (_e) {}
+        }
+
+        try {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 4500) : null;
+          const res = await fetch(getNtfyTopicUrl(channelKey), {
+            method: 'POST',
+            headers: {
+              'Title': 'LESSO-TZ-STATE',
+              'Cache': 'yes',
+            },
+            body: JSON.stringify(payload),
+            signal: controller ? controller.signal : undefined,
+          });
+          if (timeoutId) clearTimeout(timeoutId);
+
+          if (res.ok) {
+            setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
+            return true;
+          } else {
+            setSyncStatusLabels('Cloud Error (' + res.status + ') • ' + channelKey, false);
+            return false;
+          }
+        } catch (_e) {
+          setSyncStatusLabels('Offline / No Internet • ' + channelKey, false);
+          return false;
+        }
+      }
+
+      async function pollRemoteLockState(notifyOnChange) {
+        try {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 4500) : null;
+          const res = await fetch(getNtfyTopicUrl(channelKey) + '/json?poll=1&since=all&_t=' + Date.now(), {
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined,
+          });
+          if (timeoutId) clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const rawText = await res.text();
+            setSyncStatusLabels('Cloud Connected • ' + channelKey, true);
+
+            if (rawText && rawText.trim()) {
+              const lines = rawText.trim().split('\n');
+              let latestPayload = null;
+              for (let i = lines.length - 1; i >= 0; i--) {
+                try {
+                  const envelope = JSON.parse(lines[i]);
+                  if (envelope && envelope.message) {
+                    const parsed = JSON.parse(envelope.message);
+                    if (parsed && typeof parsed.isLocked === 'boolean') {
+                      latestPayload = parsed;
+                      break;
+                    }
+                  }
+                } catch (_parseErr) {}
+              }
+              if (latestPayload) {
+                applyIncomingRemoteLockState(latestPayload, notifyOnChange);
+              }
+            }
+            return;
+          }
+        } catch (_e) {}
+
+        const cached = loadLocalLockSnapshot(channelKey);
+        if (cached && typeof cached.isLocked === 'boolean') {
+          setSyncStatusLabels('Offline Cache • ' + channelKey, false);
+          applyIncomingRemoteLockState(cached, false);
+        } else {
+          setSyncStatusLabels('Offline • ' + channelKey, false);
+        }
+      }
+
+      window.applyLiveChannelKey = async function () {
+        if (state.role !== 'admin') return;
+        const input = document.getElementById('adminChannelKeyInput');
+        channelKey = sanitizeChannelKey(input ? input.value : channelKey);
+        if (input) input.value = channelKey;
+        try {
+          localStorage.setItem(STORAGE_CHANNEL_KEY, channelKey);
+        } catch (_e) {}
+        const ok = await pushLiveLockState(lockState.isLocked, lockState.reason);
+        showToast(
+          ok ? 'Synced live state to channel ' + channelKey : 'Saved locally; check internet to sync ' + channelKey,
+          ok ? 'success' : 'warning'
+        );
+      };
+
+      function initLiveKillSwitchSync() {
+        try {
+          const savedKey = localStorage.getItem(STORAGE_CHANNEL_KEY);
+          if (savedKey) channelKey = sanitizeChannelKey(savedKey);
+        } catch (_e) {}
+
+        const keyInput = document.getElementById('adminChannelKeyInput');
+        if (keyInput) keyInput.value = channelKey;
+
+        const cached = loadLocalLockSnapshot(channelKey);
+        if (cached && typeof cached.isLocked === 'boolean') {
+          lockState.isLocked = cached.isLocked;
+          lockState.reason = cached.reason || DEFAULT_LOCK_REASON;
+          lockState.updatedAt = cached.updatedAt || 0;
+        }
+
+        if ('BroadcastChannel' in window) {
+          try {
+            broadcastChan = new BroadcastChannel('lesso_tz_killswitch_bus_v2');
+            broadcastChan.onmessage = function (ev) {
+              if (ev.data && ev.data.channelKey === channelKey && ev.data.payload) {
+                applyIncomingRemoteLockState(ev.data.payload, true);
+              }
+            };
+          } catch (_e) {}
+        }
+
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === STORAGE_LOCK_CACHE_PREFIX + channelKey && ev.newValue) {
+            try {
+              applyIncomingRemoteLockState(JSON.parse(ev.newValue), true);
+            } catch (_e) {}
+          } else if (ev.key === STORAGE_CFG_KEY && ev.newValue) {
+            try {
+              cfg = Object.assign({}, FACTORY_DEFAULTS, JSON.parse(ev.newValue));
+              if (state.role === 'admin' && state.isAuthenticated) {
+                populateAdminControls();
+              }
+            } catch (_e) {}
+          }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) {
+            pollRemoteLockState(true);
+          }
+        });
+
+        pollRemoteLockState(false);
+        clearInterval(liveSyncTimer);
+        liveSyncTimer = setInterval(function () {
+          pollRemoteLockState(true);
+        }, POLL_INTERVAL_MS);
+      }
+
+      window.saveAdminSettings = async function () {
+        if (state.role !== 'admin') return;
+        const newOffset = parseFloat(document.getElementById('adminOffset12').value);
+        const newSlot = parseFloat(document.getElementById('adminSlotWidth').value);
+        const newMargin = parseFloat(document.getElementById('adminEndMargin').value);
+        const newMinP = parseInt(document.getElementById('adminMinPipe').value, 10);
+        const newMaxP = parseInt(document.getElementById('adminMaxPipe').value, 10);
+        const newOpPin = document.getElementById('adminOperatorPin').value.trim();
+        const newAdminPin = document.getElementById('adminSupervisorPin').value.trim();
+
+        if (isNaN(newOffset) || isNaN(newSlot) || newSlot <= 0 || isNaN(newMargin) || newMargin < 0 || isNaN(newMinP) || isNaN(newMaxP) || newMinP >= newMaxP || newOpPin.length < 4 || newAdminPin.length < 4) {
+          showToast('Verify valid numbers and 4+ digit PINs.', 'error');
+          return;
+        }
+
+        cfg.offset12 = newOffset;
+        cfg.slotWidth = newSlot;
+        cfg.endMargin = newMargin;
+        cfg.minPipe = newMinP;
+        cfg.maxPipe = newMaxP;
+        cfg.operatorPin = newOpPin;
+        cfg.adminPin = newAdminPin;
+
+        saveCfgLocally(cfg);
+        const ok = await pushLiveLockState(lockState.isLocked, lockState.reason);
+        populateAdminControls();
+        recalculateAndRender();
+        showToast(
+          ok ? 'Saved & synced Master PINs to all devices' : 'Saved locally (check internet to sync PINs)',
+          ok ? 'success' : 'warning'
+        );
+      };
+
+      window.restoreFactoryCalibration = async function () {
+        if (state.role !== 'admin') return;
+        const preservedOpPin = cfg.operatorPin;
+        const preservedAdminPin = cfg.adminPin;
+        cfg = Object.assign({}, FACTORY_DEFAULTS, {
+          operatorPin: preservedOpPin,
+          adminPin: preservedAdminPin,
+        });
+        saveCfgLocally(cfg);
+        populateAdminControls();
+        recalculateAndRender();
+        showToast('Factory calibration restored (PINs kept)', 'info');
+      };
+
+      function applyTheme(themeName) {
+        const valid = ['dark', 'light', 'sunlight'].indexOf(themeName) !== -1 ? themeName : 'dark';
+        document.body.setAttribute('data-theme', valid);
+        const metaTheme = document.getElementById('pwaThemeColor');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', valid === 'light' ? '#0369a1' : valid === 'sunlight' ? '#facc15' : '#0284c7');
+        }
+        ['dark', 'light', 'sunlight'].forEach(function (t) {
+          const btn = document.getElementById('themeOpt-' + t);
+          if (!btn) return;
+          btn.className = t === valid
+            ? 'py-2.5 px-2 rounded-xl text-xs font-bold bg-sky-600 text-white border border-sky-400 transition-all'
+            : 'py-2.5 px-2 rounded-xl text-xs font-bold bg-industrial-950 text-slate-300 border border-slate-800 transition-all';
+        });
+      }
+
+      window.openProfileModal = function () {
+        draftTheme = state.theme;
+        document.getElementById('profileDisplayName').value = state.username;
+        selectProfileTheme(state.theme);
+        document.getElementById('profileModal').classList.remove('hidden');
+      };
+
+      window.closeProfileModal = function () {
+        document.getElementById('profileModal').classList.add('hidden');
+      };
+
+      window.selectProfileTheme = function (themeName) {
+        draftTheme = themeName;
+        applyTheme(themeName);
+      };
+
+      window.saveProfilePreferences = function () {
+        const customName = document.getElementById('profileDisplayName').value.trim();
+        if (customName) {
+          state.username = customName;
+          document.getElementById('headerUserName').textContent = state.username;
+        }
+        state.theme = draftTheme;
+        applyTheme(state.theme);
+        closeProfileModal();
+        showToast('Display preferences updated', 'success');
+      };
+
+      function buildPwaIconDataUrl(size) {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          ctx.fillStyle = '#05080f';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, size * 0.22);
+          ctx.fill();
+
+          ctx.strokeStyle = '#0ea5e9';
+          ctx.lineWidth = Math.max(2, size * 0.04);
+          ctx.beginPath();
+          ctx.roundRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88, size * 0.18);
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = Math.max(2, size * 0.03);
+          ctx.beginPath();
+          ctx.roundRect(size * 0.18, size * 0.31, size * 0.64, size * 0.34, size * 0.08);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold ' + Math.round(size * 0.13) + 'px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('TZ', size / 2, size * 0.84);
+
+          return canvas.toDataURL('image/png');
+        } catch (_e) {
+          return '';
+        }
+      }
+
+      function isPwaStandalone() {
+        return (
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function refreshPwaInstallUI() {
+        const btn = document.getElementById('btnPwaInstall');
+        const label = document.getElementById('pwaInstallBtnLabel');
+        const loginBtn = document.getElementById('loginInstallBtn');
+        const loginLabel = document.getElementById('loginInstallBtnLabel');
+        const box = document.getElementById('pwaDirectPromptBox');
+        const sub = document.getElementById('pwaModalSubtitle');
+        if (!btn || !label) return;
+
+        if (isPwaStandalone()) {
+          label.textContent = 'Installed';
+          btn.className =
+            'px-2.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition-all';
+          if (loginBtn) loginBtn.classList.add('hidden');
+          if (box) box.classList.add('hidden');
+          if (sub) sub.textContent = 'Running in installed standalone app mode';
+        } else {
+          label.textContent = deferredPwaPrompt ? 'Install App' : 'Install';
+          btn.className =
+            'px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all';
+          if (loginBtn) loginBtn.classList.remove('hidden');
+          if (loginLabel) {
+            loginLabel.textContent = deferredPwaPrompt ? 'Tap to Install App Now' : 'Install App to Home Screen';
+          }
+          if (box) box.classList.toggle('hidden', !deferredPwaPrompt);
+          if (sub) {
+            sub.textContent = deferredPwaPrompt
+              ? 'One-tap device installation available'
+              : 'Add app icon to Home Screen or App Drawer';
+          }
+        }
+      }
+
+      function initPwa() {
+        const icon192 = buildPwaIconDataUrl(192);
+        const appleIcon = document.getElementById('pwaAppleIcon');
+        if (appleIcon && icon192) {
+          appleIcon.setAttribute('href', icon192);
+        }
+
+        if (
+          'serviceWorker' in navigator &&
+          (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
+        ) {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPwaPrompt = e;
+          refreshPwaInstallUI();
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferredPwaPrompt = null;
+          refreshPwaInstallUI();
+          window.closePwaInstallGuide();
+          showToast('LESSO TZ Control installed to device', 'success');
+        });
+
+        if (window.matchMedia) {
+          window.matchMedia('(display-mode: standalone)').addEventListener('change', refreshPwaInstallUI);
+        }
+
+        refreshPwaInstallUI();
+      }
+
+      window.openPwaInstallGuide = function () {
+        if (isPwaStandalone()) {
+          showToast('App is already installed in standalone mode', 'info');
+          return;
+        }
+        if (deferredPwaPrompt) {
+          window.triggerPwaInstallPrompt();
+          return;
+        }
+        refreshPwaInstallUI();
+        document.getElementById('pwaInstallModal').classList.remove('hidden');
+      };
+
+      window.closePwaInstallGuide = function () {
+        const modal = document.getElementById('pwaInstallModal');
+        if (modal) modal.classList.add('hidden');
+      };
+
+      window.triggerPwaInstallPrompt = async function () {
+        if (!deferredPwaPrompt) {
+          window.openPwaInstallGuide();
+          return;
+        }
+        try {
+          deferredPwaPrompt.prompt();
+          const result = await deferredPwaPrompt.userChoice;
+          deferredPwaPrompt = null;
+          refreshPwaInstallUI();
+          if (result && result.outcome === 'accepted') {
+            window.closePwaInstallGuide();
+            showToast('App installed on device', 'success');
+          } else {
+            showToast('Install prompt dismissed', 'info');
+          }
+        } catch (_e) {
+          window.openPwaInstallGuide();
+        }
+      };
+
+      function refreshLoginLockUI() {
+        const loginLockBanner = document.getElementById('loginLockBanner');
+        const loginLockMessage = document.getElementById('loginLockMessage');
+        const opTabSub = document.getElementById('opTabStatusSub');
+        const lockoutPanel = document.getElementById('operatorLockoutPanel');
+        const lockoutReason = document.getElementById('lockoutScreenReason');
+        const loginForm = document.getElementById('loginForm');
+
+        loginLockMessage.textContent = lockState.reason || DEFAULT_LOCK_REASON;
+        lockoutReason.textContent = lockState.reason || DEFAULT_LOCK_REASON;
+
+        if (lockState.isLocked) {
+          loginLockBanner.classList.remove('hidden');
+          opTabSub.textContent = 'LOCKED';
+          opTabSub.className = 'text-[10px] font-extrabold text-rose-300';
+        } else {
+          loginLockBanner.classList.add('hidden');
+          opTabSub.textContent = 'Shop-Floor Setup';
+          opTabSub.className = 'text-[10px] font-normal opacity-85';
+        }
+
+        if (state.selectedLoginRole === 'operator' && lockState.isLocked) {
+          lockoutPanel.classList.remove('hidden');
+          loginForm.classList.add('hidden');
+        } else {
+          lockoutPanel.classList.add('hidden');
+          loginForm.classList.remove('hidden');
+        }
+      }
+
+      window.selectLoginRole = function (role) {
+        state.selectedLoginRole = role;
+        const opTab = document.getElementById('roleTabOperator');
+        const adTab = document.getElementById('roleTabAdmin');
+        const hint = document.getElementById('roleAccessHint');
+        const userField = document.getElementById('loginUsername');
+
+        if (role === 'operator') {
+          opTab.className = lockState.isLocked
+            ? 'py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-rose-700 text-white shadow-md'
+            : 'py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-sky-600 text-white shadow-md';
+          adTab.className = 'py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all text-slate-400 hover:text-white';
+          hint.textContent = 'Master Operator PIN';
+          hint.className = 'text-[11px] text-sky-400 font-medium';
+          userField.value = state.username || cfg.operatorUser;
+        } else {
+          adTab.className = 'py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all bg-amber-500 text-slate-950 shadow-md';
+          opTab.className = 'py-3 px-3 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-1 transition-all text-slate-400 hover:text-white';
+          hint.textContent = 'Master Supervisor PIN';
+          hint.className = 'text-[11px] text-amber-400 font-medium';
+          userField.value = cfg.adminUser;
+        }
+
+        document.getElementById('loginPin').value = '';
+        refreshLoginLockUI();
+      };
+
+      window.appendPinDigit = function (digit) {
+        const pinInput = document.getElementById('loginPin');
+        if (pinInput.value.length < 8) pinInput.value += digit;
+      };
+
+      window.clearPinDigits = function () {
+        document.getElementById('loginPin').value = '';
+      };
+
+      window.backspacePinDigit = function () {
+        const pinInput = document.getElementById('loginPin');
+        pinInput.value = pinInput.value.slice(0, -1);
+      };
+
+      window.handleLogin = async function (event) {
+        event.preventDefault();
+        const enteredUser = document.getElementById('loginUsername').value.trim();
+        const enteredPin = document.getElementById('loginPin').value.trim();
+
+        if (state.selectedLoginRole === 'operator') {
+          await pollRemoteLockState(false);
+          if (lockState.isLocked) {
+            refreshLoginLockUI();
+            showToast('Operator access is locked by Supervisor.', 'error');
+            return;
+          }
+          if (enteredPin === cfg.operatorPin) {
+            state.isAuthenticated = true;
+            state.role = 'operator';
+            state.username = enteredUser || cfg.operatorUser;
+            enterMainApp();
+            showToast('Signed in as ' + state.username, 'success');
+          } else {
+            showToast('Incorrect Master Operator PIN.', 'error');
+          }
+        } else {
+          if (enteredPin === cfg.adminPin) {
+            state.isAuthenticated = true;
+            state.role = 'admin';
+            state.username = enteredUser || cfg.adminUser;
+            enterMainApp();
+            showToast('Welcome, ' + state.username, 'success');
+          } else {
+            showToast('Incorrect Master Supervisor PIN.', 'error');
+          }
+        }
+      };
+
+      function enterMainApp() {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        applyTheme(state.theme);
+
+        const isAdmin = state.role === 'admin';
+        document.getElementById('headerUserName').textContent = state.username;
+
+        const roleTag = document.getElementById('headerRoleTag');
+        const roleIcon = document.getElementById('userRoleBadgeIcon');
+        const adminNavBtn = document.getElementById('navBtn-admin');
+
+        if (isAdmin) {
+          roleTag.textContent = 'Admin / Eng';
+          roleTag.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/35';
+          roleIcon.className = 'w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0';
+          adminNavBtn.classList.remove('hidden');
+          populateAdminControls();
+        } else {
+          roleTag.textContent = 'Operator';
+          roleTag.className = 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30';
+          roleIcon.className = 'w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0';
+          adminNavBtn.classList.add('hidden');
+        }
+
+        window.switchTab('setup');
+        recalculateAndRender();
+      }
+
+      window.logoutUser = function () {
+        state.isAuthenticated = false;
+        closeProfileModal();
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('loginPin').value = '';
+        window.selectLoginRole(lockState.isLocked ? 'admin' : 'operator');
+        showToast('Signed out.', 'info');
+      };
+
+      function syncAdminLockCardUI() {
+        const card = document.getElementById('adminLockControlCard');
+        const badge = document.getElementById('adminLockStateBadge');
+        const btn = document.getElementById('toggleOperatorLockBtn');
+        const knob = document.getElementById('toggleOperatorLockKnob');
+        const reasonInput = document.getElementById('adminLockReasonInput');
+        const keyInput = document.getElementById('adminChannelKeyInput');
+
+        reasonInput.value = lockState.reason;
+        if (keyInput) keyInput.value = channelKey;
+        btn.setAttribute('aria-checked', String(lockState.isLocked));
+
+        if (lockState.isLocked) {
+          card.className = 'rounded-3xl p-4 border-2 transition-all space-y-3.5 shadow-xl bg-rose-950/35 border-rose-500/70';
+          badge.textContent = 'OPERATOR: LOCKED';
+          badge.className = 'px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/25 text-rose-200 border border-rose-500/50';
+          btn.className = 'w-14 h-8 rounded-full bg-rose-600 p-1 transition-colors duration-200 flex items-center focus:outline-none';
+          knob.className = 'w-6 h-6 rounded-full bg-white shadow-md transform transition-transform duration-200 translate-x-6';
+        } else {
+          card.className = 'rounded-3xl p-4 border-2 transition-all space-y-3.5 shadow-xl bg-industrial-800/90 border-amber-500/40';
+          badge.textContent = 'OPERATOR: UNLOCKED';
+          badge.className = 'px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          btn.className = 'w-14 h-8 rounded-full bg-slate-700 p-1 transition-colors duration-200 flex items-center focus:outline-none';
+          knob.className = 'w-6 h-6 rounded-full bg-white shadow-md transform transition-transform duration-200 translate-x-0';
+        }
+      }
+
+      window.toggleOperatorLock = async function () {
+        if (state.role !== 'admin') return;
+        const nextLocked = !lockState.isLocked;
+        const currentReason = document.getElementById('adminLockReasonInput').value.trim() || lockState.reason || DEFAULT_LOCK_REASON;
+        const ok = await pushLiveLockState(nextLocked, currentReason);
+        syncAdminLockCardUI();
+        if (ok) {
+          showToast(
+            nextLocked ? 'LIVE LOCK SENT: All operators on ' + channelKey + ' locked!' : 'LIVE UNLOCK SENT: Operators unlocked!',
+            nextLocked ? 'warning' : 'success'
+          );
+        } else {
+          showToast('Saved locally only — connect internet so other phones receive the lock!', 'error');
+        }
+      };
+
+      window.updateLockReasonText = function () {
+        if (state.role !== 'admin') return;
+        const val = document.getElementById('adminLockReasonInput').value.trim();
+        lockState.reason = val || DEFAULT_LOCK_REASON;
+        saveLocalLockSnapshot(channelKey, lockState);
+      };
+
+      window.oneTapLockAndSignOut = async function () {
+        if (state.role !== 'admin') return;
+        const val = document.getElementById('adminLockReasonInput').value.trim();
+        const reason = val || DEFAULT_LOCK_REASON;
+        const ok = await pushLiveLockState(true, reason);
+        syncAdminLockCardUI();
+        window.logoutUser();
+        showToast(
+          ok ? 'Live Kill Switch SENT to all devices. Signed out.' : 'Locked locally (no internet for remote push).',
+          ok ? 'warning' : 'error'
+        );
+      };
+
+      window.exportLockedOfflineHtml = function () {
+        if (state.role !== 'admin') return;
+        const currentReason = (document.getElementById('adminLockReasonInput').value.trim() || DEFAULT_LOCK_REASON)
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'");
+
+        let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        fullHtml = fullHtml.replace(/const DEFAULT_LOCKED = (?:true|false);/, 'const DEFAULT_LOCKED = true;');
+        fullHtml = fullHtml.replace(/const DEFAULT_LOCK_REASON = '[^']*';/, "const DEFAULT_LOCK_REASON = '" + currentReason + "';");
+
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'LESSO_TZ_Pipe_Slotting_Control_LOCKED.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Locked offline HTML file exported.', 'success');
+      };
+
+      function computeKinematics() {
+        const minP = Number(cfg.minPipe) || 1000;
+        const maxP = Number(cfg.maxPipe) || 6000;
+        const L_pipe = Math.max(minP, Math.min(maxP, Number(state.pipeLength) || 3000));
+        const G_gap = Math.max(0, Number(state.gapDistance) || 0);
+        const Ref_1 = Number(state.saw1Datum) || 0;
+        const W_slot = cfg.slotWidth;
+        const M_end = cfg.endMargin;
+        const Offset_12 = cfg.offset12;
+
+        const L_work = Math.max(0, L_pipe - 2 * M_end);
+        const P = W_slot + G_gap;
+        const N = (L_work < W_slot || P <= 0) ? 0 : Math.floor((L_work + G_gap) / P);
+        const T_rem = (N > 0) ? (L_work - (N * P - G_gap)) : L_work;
+
+        const N_single = N;
+        const singleSteps = [];
+        for (let k = 1; k <= N_single; k++) {
+          const s1Start = Ref_1 + (k - 1) * P;
+          singleSteps.push({
+            step: k,
+            loc: k,
+            saw1Start: s1Start,
+            saw1End: s1Start + W_slot,
+            pipeStart: M_end + (k - 1) * P,
+            pipeEnd: M_end + (k - 1) * P + W_slot,
+          });
+        }
+
+        const N_1 = Math.ceil(N / 2);
+        const N_2 = Math.floor(N / 2);
+        const saw2StartLoc = N_1 + 1;
+        const saw2Init = (N_2 > 0) ? ((Ref_1 + (saw2StartLoc - 1) * P) - Offset_12) : null;
+        const doubleAllowed = (N_2 > 0 && saw2Init !== null && saw2Init >= 0);
+
+        const doubleSteps = [];
+        for (let step = 1; step <= N_1; step++) {
+          const loc1 = step;
+          const s1Start = Ref_1 + (loc1 - 1) * P;
+          const hasSaw2 = step <= N_2;
+          const loc2 = hasSaw2 ? (N_1 + step) : null;
+          const s2Start = hasSaw2 ? ((Ref_1 + (loc2 - 1) * P) - Offset_12) : null;
+
+          doubleSteps.push({
+            step: step,
+            loc1: loc1,
+            s1Start: s1Start,
+            s1End: s1Start + W_slot,
+            hasSaw2: hasSaw2,
+            loc2: loc2,
+            s2Start: s2Start,
+            s2End: hasSaw2 ? (s2Start + W_slot) : null,
+          });
+        }
+
+        return {
+          minP: minP,
+          maxP: maxP,
+          L_pipe: L_pipe,
+          W_slot: W_slot,
+          G_gap: G_gap,
+          M_end: M_end,
+          Ref_1: Ref_1,
+          L_work: L_work,
+          P: P,
+          N: N,
+          T_rem: T_rem,
+          N_single: N_single,
+          N_1: N_1,
+          N_2: N_2,
+          saw2StartLoc: saw2StartLoc,
+          saw2Init: saw2Init,
+          doubleAllowed: doubleAllowed,
+          singleSteps: singleSteps,
+          doubleSteps: doubleSteps,
+        };
+      }
+
+      function fmt(num, decimals) {
+        const dec = typeof decimals === 'number' ? decimals : 1;
+        if (num === null || num === undefined || isNaN(num)) return '—';
+        return Number(num).toLocaleString('en-US', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec,
+        });
+      }
+
+      window.onMachineInputChange = function () {
+        const pipeEl = document.getElementById('inputPipeLength');
+        const gapEl = document.getElementById('inputGap');
+        const refEl = document.getElementById('inputSaw1Ref');
+
+        let pipeVal = parseFloat(pipeEl.value);
+        if (isNaN(pipeVal)) pipeVal = cfg.minPipe;
+
+        state.pipeLength = pipeVal;
+        state.gapDistance = isNaN(parseFloat(gapEl.value)) ? 0 : parseFloat(gapEl.value);
+        state.saw1Datum = isNaN(parseFloat(refEl.value)) ? 0 : parseFloat(refEl.value);
+
+        updatePresetChipsHighlight(pipeVal);
+        recalculateAndRender();
+      };
+
+      window.setPipePreset = function (val) {
+        const clamped = Math.max(cfg.minPipe, Math.min(cfg.maxPipe, val));
+        state.pipeLength = clamped;
+        document.getElementById('inputPipeLength').value = clamped;
+        updatePresetChipsHighlight(clamped);
+        recalculateAndRender();
+      };
+
+      function updatePresetChipsHighlight(currentVal) {
+        document.querySelectorAll('.preset-chip').forEach(function (btn) {
+          const chipVal = Number(btn.dataset.val);
+          btn.className = chipVal === Number(currentVal)
+            ? 'preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-sky-600 text-white border border-sky-400 shadow-sm transition-all'
+            : 'preset-chip py-2 rounded-xl text-[11px] font-mono font-bold bg-industrial-950 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all';
+        });
+      }
+
+      window.resetOperatingInputs = function () {
+        state.pipeLength = 3000;
+        state.gapDistance = 40.0;
+        state.saw1Datum = 77.4;
+
+        document.getElementById('inputPipeLength').value = 3000;
+        document.getElementById('inputGap').value = '40.0';
+        document.getElementById('inputSaw1Ref').value = '77.4';
+
+        updatePresetChipsHighlight(3000);
+        recalculateAndRender();
+        showToast('Reset to 3,000 mm benchmark defaults', 'info');
+      };
+
+      window.switchScheduleMode = function (mode) {
+        state.scheduleMode = mode;
+        const activeBtn = 'py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all';
+        const inactiveBtn = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
+        const activeTab = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all';
+        const inactiveTab = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
+
+        document.getElementById('inlineBtnDouble').className = mode === 'double' ? activeBtn : inactiveBtn;
+        document.getElementById('inlineBtnSingle').className = mode === 'single' ? activeBtn : inactiveBtn;
+        document.getElementById('btnScheduleDouble').className = mode === 'double' ? activeTab : inactiveTab;
+        document.getElementById('btnScheduleSingle').className = mode === 'single' ? activeTab : inactiveTab;
+
+        recalculateAndRender();
+      };
+
+      function recalculateAndRender() {
+        const k = computeKinematics();
+        const pipeInput = document.getElementById('inputPipeLength');
+        pipeInput.min = k.minP;
+        pipeInput.max = k.maxP;
+
+        document.getElementById('pipeRangeLabel').textContent = fmt(k.minP, 0) + ' – ' + fmt(k.maxP, 0) + ' mm';
+        document.getElementById('workAreaReadout').textContent = 'Work Area: ' + fmt(k.L_work) + ' mm';
+        document.getElementById('totalSlotsBadge').textContent = k.N + ' Slot' + (k.N === 1 ? '' : 's');
+        document.getElementById('pitchSummaryText').textContent = fmt(k.P) + ' mm';
+
+        const statusCard = document.getElementById('modeStatusCard');
+        const statusDot = document.getElementById('modeStatusDot');
+        const statusTitle = document.getElementById('modeStatusTitle');
+        const statusSub = document.getElementById('modeStatusSub');
+
+        if (k.doubleAllowed) {
+          statusCard.className = 'p-3.5 rounded-2xl border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 flex items-center justify-between transition-all';
+          statusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shrink-0';
+          statusTitle.textContent = 'DOUBLE-SAW ACTIVE';
+          statusSub.textContent = 'Both Saw 1 & Saw 2 synchronized';
+        } else {
+          statusCard.className = 'p-3.5 rounded-2xl border bg-amber-500/15 border-amber-500/40 text-amber-200 flex items-center justify-between transition-all';
+          statusDot.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+          statusTitle.textContent = 'SINGLE-SAW MODE ONLY';
+          statusSub.textContent = 'Short pipe limit — run Single-Saw carriage only';
+        }
+
+        document.getElementById('heroSaw1LocBadge').textContent = k.N > 0 ? 'Loc #1' : '—';
+        document.getElementById('heroSaw1Start').innerHTML = k.N > 0 ? fmt(k.Ref_1) + ' <span class="text-xs font-normal text-slate-400">mm</span>' : '—';
+        document.getElementById('heroSaw1Steps').textContent = k.N_1 + ' Step' + (k.N_1 === 1 ? '' : 's');
+        document.getElementById('heroSaw1Range').textContent = k.N_1 > 0 ? '#1 – #' + k.N_1 : 'None';
+
+        const saw2Card = document.getElementById('heroSaw2Card');
+        const saw2Tag = document.getElementById('heroSaw2Tag');
+        if (k.doubleAllowed) {
+          saw2Card.className = 'bg-gradient-to-b from-emerald-950/75 to-industrial-800 border border-emerald-500/40 rounded-3xl p-4 shadow-lg transition-all';
+          saw2Tag.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider';
+          document.getElementById('heroSaw2LocBadge').textContent = 'Loc #' + k.saw2StartLoc;
+          document.getElementById('heroSaw2Start').innerHTML = fmt(k.saw2Init) + ' <span class="text-xs font-normal text-slate-400">mm</span>';
+          document.getElementById('heroSaw2Steps').textContent = k.N_2 + ' Step' + (k.N_2 === 1 ? '' : 's');
+          document.getElementById('heroSaw2Range').textContent = '#' + k.saw2StartLoc + ' – #' + k.N;
+        } else {
+          saw2Card.className = 'bg-industrial-800/50 border border-slate-700/70 rounded-3xl p-4 opacity-80 transition-all';
+          saw2Tag.className = 'px-2 py-0.5 rounded-lg bg-slate-700 text-slate-300 text-[10px] font-extrabold uppercase tracking-wider';
+          document.getElementById('heroSaw2LocBadge').textContent = 'Inactive';
+          document.getElementById('heroSaw2Start').innerHTML = '<span class="text-base font-bold text-amber-300">Single Only</span>';
+          document.getElementById('heroSaw2Steps').textContent = '0 Steps';
+          document.getElementById('heroSaw2Range').textContent = 'Disabled';
+        }
+
+        document.getElementById('singleModeStepsText').textContent = k.N_single + ' Step' + (k.N_single === 1 ? '' : 's');
+        document.getElementById('singleModeStartText').textContent = fmt(k.Ref_1) + ' mm';
+
+        renderInlineStepTable(k);
+        renderStepsCards(k);
+        renderPipeDiagram(k);
+        if (state.role === 'admin') {
+          renderAdminLookupTable(k);
+        }
+      }
+
+      function renderInlineStepTable(k) {
+        const container = document.getElementById('inlineStepsTableContainer');
+        document.getElementById('inlinePipeBadge').textContent = fmt(k.L_pipe, 0) + ' mm';
+
+        if (k.N === 0) {
+          container.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 bg-industrial-950/60">Increase pipe length to fit at least one slot.</div>';
+          return;
+        }
+
+        if (state.scheduleMode === 'double') {
+          document.getElementById('inlineStepSubtitle').textContent = k.doubleAllowed
+            ? 'Double-Saw: Saw 1 (#1–#' + k.N_1 + ') & Saw 2 (#' + k.saw2StartLoc + '–#' + k.N + ')'
+            : 'Short pipe — switch to Single-Saw Steps';
+
+          if (!k.doubleAllowed) {
+            container.innerHTML = '<div class="p-4 bg-amber-500/10 text-center space-y-1.5"><div class="text-xs font-extrabold text-amber-300 uppercase">Single-Saw Mode Only</div><p class="text-[11px] text-slate-300">Tap <strong class="text-white">Single-Saw Steps</strong> above to view all ' + k.N_single + ' steps for Saw 1.</p></div>';
+            return;
+          }
+
+          const rowsHtml = k.doubleSteps.map(function (r) {
+            return '<tr>' +
+              '<td class="py-2.5 px-2.5 font-bold text-white border-r border-slate-800/70">#' + r.step + '</td>' +
+              '<td class="py-2.5 px-2.5 border-r border-slate-800/70"><div class="text-[10px] text-sky-400 font-semibold">Loc #' + r.loc1 + '</div><div class="text-xs font-bold text-white">' + fmt(r.s1Start) + '</div><div class="text-[10px] text-slate-400">End ' + fmt(r.s1End) + '</div></td>' +
+              '<td class="py-2.5 px-2.5">' + (r.hasSaw2
+                ? '<div class="text-[10px] text-emerald-400 font-semibold">Loc #' + r.loc2 + '</div><div class="text-xs font-bold text-white">' + fmt(r.s2Start) + '</div><div class="text-[10px] text-slate-400">End ' + fmt(r.s2End) + '</div>'
+                : '<span class="text-[11px] text-slate-500">Idle (Odd N)</span>') + '</td>' +
+              '</tr>';
+          }).join('');
+
+          container.innerHTML = '<table class="w-full text-left border-collapse font-mono text-xs"><thead><tr class="bg-industrial-950 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2.5 px-2.5 border-r border-slate-800/70">Step</th><th class="py-2.5 px-2.5 text-sky-400 border-r border-slate-800/70">Saw 1 (mm)</th><th class="py-2.5 px-2.5 text-emerald-400">Saw 2 (mm)</th></tr></thead><tbody class="divide-y divide-slate-800/80 bg-industrial-900/50">' + rowsHtml + '</tbody></table>';
+        } else {
+          document.getElementById('inlineStepSubtitle').textContent = 'Single-Saw: All ' + k.N_single + ' locations on Saw 1';
+          const rowsHtml = k.singleSteps.map(function (r) {
+            return '<tr><td class="py-2.5 px-2.5 font-bold text-white border-r border-slate-800/70">#' + r.step + '</td><td class="py-2.5 px-2.5 text-sky-300 font-bold border-r border-slate-800/70">' + fmt(r.saw1Start) + ' mm</td><td class="py-2.5 px-2.5 text-slate-300">' + fmt(r.saw1End) + ' mm</td></tr>';
+          }).join('');
+
+          container.innerHTML = '<table class="w-full text-left border-collapse font-mono text-xs"><thead><tr class="bg-industrial-950 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2.5 px-2.5 border-r border-slate-800/70">Step / Loc</th><th class="py-2.5 px-2.5 text-sky-400 border-r border-slate-800/70">Saw 1 Start</th><th class="py-2.5 px-2.5 text-slate-300">Saw 1 End</th></tr></thead><tbody class="divide-y divide-slate-800/80 bg-industrial-900/50">' + rowsHtml + '</tbody></table>';
+        }
+      }
+
+      function renderStepsCards(k) {
+        const container = document.getElementById('stepsListContainer');
+        document.getElementById('schedulePipePill').textContent = fmt(k.L_pipe, 0) + ' mm';
+
+        if (k.N === 0) {
+          container.innerHTML = '<div class="p-6 rounded-3xl bg-industrial-800/70 border border-slate-700 text-center text-xs text-slate-400">Increase pipe length to fit at least one slot.</div>';
+          return;
+        }
+
+        if (state.scheduleMode === 'double') {
+          document.getElementById('scheduleHeaderTitle').textContent = 'Synchronized Dual-Saw Steps';
+          document.getElementById('scheduleHeaderSub').textContent = k.doubleAllowed
+            ? 'Saw 1 (Loc #1–#' + k.N_1 + ') & Saw 2 (Loc #' + k.saw2StartLoc + '–#' + k.N + ')'
+            : 'Short pipe limit — switch to Single-Saw Schedule';
+
+          if (!k.doubleAllowed) {
+            container.innerHTML = '<div class="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/35 text-center space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Single-Saw Mode Required</div><p class="text-xs text-slate-300 leading-relaxed">For a ' + fmt(k.L_pipe, 0) + ' mm pipe, run <strong class="text-white">Single-Saw Schedule</strong> above.</p></div>';
+            return;
+          }
+
+          container.innerHTML = k.doubleSteps.map(function (row) {
+            return '<div class="bg-industrial-800/85 border border-slate-700/80 rounded-2xl p-3.5 shadow-sm">' +
+              '<div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/60"><span class="text-xs font-extrabold text-white">CYCLE STEP ' + row.step + '</span><span class="text-[11px] font-mono text-slate-400">Loc #' + row.loc1 + (row.hasSaw2 ? ' & Loc #' + row.loc2 : ' (Saw 1 Only)') + '</span></div>' +
+              '<div class="grid grid-cols-2 gap-2.5"><div class="bg-industrial-950/90 rounded-xl p-2.5 border border-sky-500/25"><div class="text-[10px] font-bold text-sky-400 uppercase mb-1">Saw 1 • Loc #' + row.loc1 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s1Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s1End) + ' mm</div></div>' +
+              (row.hasSaw2
+                ? '<div class="bg-industrial-950/90 rounded-xl p-2.5 border border-emerald-500/25"><div class="text-[10px] font-bold text-emerald-400 uppercase mb-1">Saw 2 • Loc #' + row.loc2 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s2Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s2End) + ' mm</div></div>'
+                : '<div class="bg-industrial-950/50 rounded-xl p-2.5 border border-slate-800 flex items-center justify-center"><span class="text-[11px] font-mono text-slate-500">Saw 2 Idle (Odd N)</span></div>') +
+              '</div></div>';
+          }).join('');
+        } else {
+          document.getElementById('scheduleHeaderTitle').textContent = 'Single-Saw Sequential Steps';
+          document.getElementById('scheduleHeaderSub').textContent = 'Saw 1 cutting all ' + k.N_single + ' locations sequentially';
+
+          container.innerHTML = k.singleSteps.map(function (row) {
+            return '<div class="bg-industrial-800/85 border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center font-mono text-xs font-extrabold text-sky-300">#' + row.step + '</div><div><div class="text-xs font-bold text-white">Location #' + row.loc + '</div><div class="text-[11px] font-mono text-slate-400">Pipe: ' + fmt(row.pipeStart, 0) + '–' + fmt(row.pipeEnd, 0) + ' mm</div></div></div><div class="text-right"><div class="text-xs font-mono font-extrabold text-sky-300">' + fmt(row.saw1Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400">to ' + fmt(row.saw1End) + ' mm</div></div></div>';
+          }).join('');
+        }
+      }
+
+      function renderPipeDiagram(k) {
+        const svg = document.getElementById('pipeSchematicSvg');
+        document.getElementById('diagramSubtitle').textContent = fmt(k.L_pipe, 0) + ' mm Pipe • ' + k.N + ' Slotted Zone' + (k.N === 1 ? '' : 's');
+        document.getElementById('diagramModeBadge').textContent = k.doubleAllowed ? 'Dual-Saw' : 'Single-Saw';
+        document.getElementById('diagramModeBadge').className = k.doubleAllowed
+          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+          : 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
+        document.getElementById('diagLeadMargin').textContent = '0.0 – ' + fmt(k.M_end) + ' mm';
+        document.getElementById('diagWorkEnvelope').textContent = fmt(k.M_end) + ' – ' + fmt(k.L_pipe - k.M_end) + ' mm';
+        document.getElementById('diagTailAllowance').textContent = fmt(k.T_rem) + ' mm';
+        document.getElementById('diagTrailMargin').textContent = fmt(k.L_pipe - k.M_end) + ' – ' + fmt(k.L_pipe) + ' mm';
+
+        const W = 420;
+        const pipeX = 16;
+        const pipeW = W - 32;
+        const pipeY = 78;
+        const pipeH = 54;
+        const scale = pipeW / k.L_pipe;
+        const leadW = k.M_end * scale;
+        const trailX = pipeX + (k.L_pipe - k.M_end) * scale;
+        const trailW = k.M_end * scale;
+
+        let slotsSvg = '';
+        for (let i = 1; i <= k.N; i++) {
+          const slotPipeStart = k.M_end + (i - 1) * k.P;
+          const sx = pipeX + slotPipeStart * scale;
+          const sw = Math.max(3, k.W_slot * scale);
+          const isSaw2 = k.doubleAllowed && i > k.N_1;
+          const fill = isSaw2 ? '#10b981' : '#0ea5e9';
+          const stroke = isSaw2 ? '#6ee7b7' : '#7dd3fc';
+          slotsSvg += '<rect x="' + sx.toFixed(2) + '" y="' + (pipeY + 4) + '" width="' + sw.toFixed(2) + '" height="' + (pipeH - 8) + '" rx="3" fill="' + fill + '" fill-opacity="0.88" stroke="' + stroke + '" stroke-width="0.8" />';
+        }
+
+        svg.innerHTML =
+          '<rect x="' + pipeX + '" y="' + pipeY + '" width="' + pipeW + '" height="' + pipeH + '" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" />' +
+          '<rect x="' + pipeX + '" y="' + pipeY + '" width="' + leadW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" />' +
+          '<rect x="' + trailX.toFixed(2) + '" y="' + pipeY + '" width="' + trailW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" />' +
+          slotsSvg +
+          '<text x="' + (W / 2) + '" y="185" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10" font-weight="700">L_pipe = ' + fmt(k.L_pipe, 0) + ' mm | Work Area = ' + fmt(k.L_work, 0) + ' mm</text>';
+      }
+
+      function populateAdminControls() {
+        syncAdminLockCardUI();
+        document.getElementById('adminOffset12').value = cfg.offset12.toFixed(1);
+        document.getElementById('adminSlotWidth').value = cfg.slotWidth.toFixed(1);
+        document.getElementById('adminEndMargin').value = cfg.endMargin.toFixed(1);
+        document.getElementById('adminMinPipe').value = cfg.minPipe;
+        document.getElementById('adminMaxPipe').value = cfg.maxPipe;
+        document.getElementById('adminOperatorPin').value = cfg.operatorPin;
+        document.getElementById('adminSupervisorPin').value = cfg.adminPin;
+        document.getElementById('eqMargin').textContent = cfg.endMargin.toFixed(1);
+        document.getElementById('eqSlot').textContent = cfg.slotWidth.toFixed(1);
+        document.getElementById('eqOffset').textContent = cfg.offset12.toFixed(1);
+      }
+
+      function renderAdminLookupTable(currentK) {
+        const tbody = document.getElementById('adminLookupBody');
+        const rows = [];
+        for (let len = 1000; len <= 6000; len += 250) {
+          const work = Math.max(0, len - 2 * cfg.endMargin);
+          const P = cfg.slotWidth + currentK.G_gap;
+          const N = work < cfg.slotWidth ? 0 : Math.floor((work + currentK.G_gap) / P);
+          const N1 = Math.ceil(N / 2);
+          const N2 = Math.floor(N / 2);
+          const s2Loc = N1 + 1;
+          const s2Init = N2 > 0 ? ((currentK.Ref_1 + (s2Loc - 1) * P) - cfg.offset12) : null;
+          const validDual = N2 > 0 && s2Init >= 0;
+          rows.push('<tr><td class="py-2 px-2.5 text-white">' + len.toLocaleString() + '</td><td class="py-2 px-2 text-center text-slate-300">' + N + ' (' + N1 + '/' + N2 + ')</td><td class="py-2 px-2 text-sky-300">' + fmt(currentK.Ref_1) + '</td><td class="py-2 px-2.5 ' + (validDual ? 'text-emerald-300' : 'text-amber-400') + '">' + (validDual ? 'Loc#' + s2Loc + ': ' + fmt(s2Init) : 'Single Only') + '</td></tr>');
+        }
+        tbody.innerHTML = rows.join('');
+      }
+
+      window.switchTab = function (tabName) {
+        if (tabName === 'admin' && state.role !== 'admin') {
+          showToast('Access Denied: Supervisor clearance required', 'error');
+          return;
+        }
+        state.activeTab = tabName;
+        ['setup', 'steps', 'diagram', 'admin'].forEach(function (t) {
+          const viewEl = document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1));
+          const navBtn = document.getElementById('navBtn-' + t);
+          if (t === tabName) {
+            viewEl.classList.remove('hidden');
+            navBtn.classList.add('text-sky-400', 'bg-sky-500/10');
+            navBtn.classList.remove('text-slate-400');
+          } else {
+            viewEl.classList.add('hidden');
+            navBtn.classList.remove('text-sky-400', 'bg-sky-500/10');
+            navBtn.classList.add('text-slate-400');
+          }
+        });
+        document.getElementById('tabViewport').scrollTop = 0;
+      };
+
+      window.copySetupSummary = function () {
+        const k = computeKinematics();
+        const text = 'LESSO TZ Slotting Setup — ' + fmt(k.L_pipe, 0) + ' mm Pipe | Gap: ' + fmt(k.G_gap) + ' mm | Slots: ' + k.N + ' | Saw 1: ' + fmt(k.Ref_1) + ' mm';
+        const tempArea = document.createElement('textarea');
+        tempArea.value = text;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Setup summary copied to clipboard', 'success');
+        } catch (_e) {
+          showToast('Unable to copy automatically', 'warning');
+        }
+        document.body.removeChild(tempArea);
+      };
+
+      function bootApp() {
+        initPwa();
+        applyTheme(state.theme);
+        window.selectLoginRole(lockState.isLocked ? 'admin' : 'operator');
+        initLiveKillSwitchSync();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
