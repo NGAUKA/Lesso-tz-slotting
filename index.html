@@ -961,6 +961,36 @@
         return 'https://ntfy.sh/' + encodeURIComponent(topic);
       }
 
+      let sseSource = null;
+
+      function startLiveEventStream() {
+        if (typeof EventSource === 'undefined') return;
+        if (sseSource) {
+          try { sseSource.close(); } catch (_e) {}
+          sseSource = null;
+        }
+        try {
+          sseSource = new EventSource(getNtfyTopicUrl(channelKey) + '/sse?since=12h');
+          sseSource.onopen = function () {
+            setSyncStatusLabels('Cloud LIVE (SSE) • ' + channelKey, true);
+          };
+          sseSource.onmessage = function (ev) {
+            try {
+              const envelope = JSON.parse(ev.data);
+              if (envelope && envelope.message) {
+                const parsed = JSON.parse(envelope.message);
+                if (parsed && typeof parsed.isLocked === 'boolean') {
+                  applyIncomingRemoteLockState(parsed, true);
+                }
+              }
+            } catch (_parseErr) {}
+          };
+          sseSource.onerror = function () {
+            setSyncStatusLabels('Reconnecting... • ' + channelKey, false);
+          };
+        } catch (_e) {}
+      }
+
       function setSyncStatusLabels(statusText, isLive) {
         const loginLabel = document.getElementById('loginLiveSyncStatus');
         const adminLabel = document.getElementById('cloudSyncStatusText');
@@ -1076,14 +1106,15 @@
           } catch (_e) {}
         }
 
+        const msgBody = JSON.stringify(payload);
+
+        // 1) Primary: standard CORS-safe POST (ntfy.sh accepts plain body with zero custom headers)
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
-          // 1) Try standard CORS-free POST with text/plain
+          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
           const res = await fetch(getNtfyTopicUrl(channelKey), {
             method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(payload),
+            body: msgBody,
             signal: controller ? controller.signal : undefined,
           });
           if (timeoutId) clearTimeout(timeoutId);
@@ -1094,26 +1125,28 @@
           }
         } catch (_e) {}
 
-        // 2) Fallback: ntfy.sh GET publish (works even in strict mobile WebViews/previews)
+        // 2) Fallback: GET publish with query param
         try {
-          const encodedMsg = encodeURIComponent(JSON.stringify(payload));
-          await fetch(getNtfyTopicUrl(channelKey) + '/publish?message=' + encodedMsg, {
+          const encodedMsg = encodeURIComponent(msgBody);
+          const res2 = await fetch(getNtfyTopicUrl(channelKey) + '/publish?message=' + encodedMsg, {
             method: 'GET',
-            mode: 'no-cors',
+            cache: 'no-store',
           });
-          setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
-          return true;
-        } catch (_e2) {
-          setSyncStatusLabels('Offline / No Internet • ' + channelKey, false);
-          return false;
-        }
+          if (res2.ok || res2.type === 'opaque') {
+            setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
+            return true;
+          }
+        } catch (_e2) {}
+
+        setSyncStatusLabels('Offline / Failed Push • ' + channelKey, false);
+        return false;
       }
 
       async function pollRemoteLockState(notifyOnChange) {
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 5000) : null;
-          const res = await fetch(getNtfyTopicUrl(channelKey) + '/json?poll=1&since=all&_t=' + Date.now(), {
+          const res = await fetch(getNtfyTopicUrl(channelKey) + '/json?poll=1&since=12h&_t=' + Date.now(), {
             cache: 'no-store',
             signal: controller ? controller.signal : undefined,
           });
@@ -1163,6 +1196,7 @@
         try {
           localStorage.setItem(STORAGE_CHANNEL_KEY, channelKey);
         } catch (_e) {}
+        startLiveEventStream();
         const ok = await pushLiveLockState(lockState.isLocked, lockState.reason);
         showToast(
           ok ? 'Synced live state to channel ' + channelKey : 'Saved locally; check internet to sync ' + channelKey,
@@ -1215,9 +1249,11 @@
         document.addEventListener('visibilitychange', function () {
           if (!document.hidden) {
             pollRemoteLockState(true);
+            startLiveEventStream();
           }
         });
 
+        startLiveEventStream();
         pollRemoteLockState(false);
         clearInterval(liveSyncTimer);
         liveSyncTimer = setInterval(function () {
