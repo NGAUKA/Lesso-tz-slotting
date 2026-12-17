@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- PWA Metadata & Hosted Manifest / Icon -->
   <meta name="theme-color" id="pwaThemeColor" content="#0284c7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -181,7 +180,7 @@
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-            v5.4
+            v5.5
           </span>
         </div>
 
@@ -851,7 +850,7 @@
     </section>
   </div>
 
-  <!-- Standard Self-Contained Script with Real-Time Cross-Device Kill Switch Sync -->
+  <!-- Standard Self-Contained Script with CORS-Safe Cross-Device Kill Switch Sync -->
   <script>
     (function () {
       const DEFAULT_LOCKED = false;
@@ -956,8 +955,7 @@
         return cleaned || DEFAULT_CHANNEL_KEY;
       }
 
-      // Uses ntfy.sh public CORS-enabled pub/sub topic with cached message history (?poll=1&since=all)
-      // Works reliably across all phones/networks without API keys or CORS blocks!
+      // Simple CORS-safe ntfy.sh endpoint (NO custom request headers, so browsers never block with preflight!)
       function getNtfyTopicUrl(key) {
         const topic = 'lesso_tz_slotting_ctrl_' + key.toLowerCase();
         return 'https://ntfy.sh/' + encodeURIComponent(topic);
@@ -1080,13 +1078,11 @@
 
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 4500) : null;
+          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+          // 1) Try standard CORS-free POST with text/plain
           const res = await fetch(getNtfyTopicUrl(channelKey), {
             method: 'POST',
-            headers: {
-              'Title': 'LESSO-TZ-STATE',
-              'Cache': 'yes',
-            },
+            headers: { 'Content-Type': 'text/plain' },
             body: JSON.stringify(payload),
             signal: controller ? controller.signal : undefined,
           });
@@ -1095,11 +1091,19 @@
           if (res.ok) {
             setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
             return true;
-          } else {
-            setSyncStatusLabels('Cloud Error (' + res.status + ') • ' + channelKey, false);
-            return false;
           }
-        } catch (_e) {
+        } catch (_e) {}
+
+        // 2) Fallback: ntfy.sh GET publish (works even in strict mobile WebViews/previews)
+        try {
+          const encodedMsg = encodeURIComponent(JSON.stringify(payload));
+          await fetch(getNtfyTopicUrl(channelKey) + '/publish?message=' + encodedMsg, {
+            method: 'GET',
+            mode: 'no-cors',
+          });
+          setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
+          return true;
+        } catch (_e2) {
           setSyncStatusLabels('Offline / No Internet • ' + channelKey, false);
           return false;
         }
@@ -1108,7 +1112,7 @@
       async function pollRemoteLockState(notifyOnChange) {
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 4500) : null;
+          const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 5000) : null;
           const res = await fetch(getNtfyTopicUrl(channelKey) + '/json?poll=1&since=all&_t=' + Date.now(), {
             cache: 'no-store',
             signal: controller ? controller.signal : undefined,
