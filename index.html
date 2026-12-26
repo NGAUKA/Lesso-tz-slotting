@@ -895,11 +895,13 @@
         reason: DEFAULT_LOCK_REASON,
         updatedAt: 0,
       };
+      let calibrationUpdatedAt = 0;
       let draftTheme = 'dark';
       let toastTimer = null;
       let deferredPwaPrompt = null;
       let liveSyncTimer = null;
       let broadcastChan = null;
+      let sseSource = null;
 
       const state = {
         isAuthenticated: false,
@@ -955,46 +957,8 @@
         return RTDB_BASE_URL + '/lesso_tz_control/' + encodeURIComponent(sanitizeChannelKey(key)) + '.json';
       }
 
-      let sseSource = null;
-
-      function startLiveEventStream() {
-        if (typeof EventSource === 'undefined') return;
-        if (sseSource) {
-          try { sseSource.close(); } catch (_e) {}
-          sseSource = null;
-        }
-        try {
-          sseSource = new EventSource(getFirebaseChannelUrl(channelKey));
-          sseSource.addEventListener('put', function (ev) {
-            try {
-              const envelope = JSON.parse(ev.data);
-              const data = envelope && envelope.data;
-              if (data && typeof data.isLocked === 'boolean') {
-                setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
-                applyIncomingRemoteLockState(data, true);
-              }
-            } catch (_parseErr) {}
-          });
-          sseSource.addEventListener('patch', function (ev) {
-            try {
-              const envelope = JSON.parse(ev.data);
-              const patch = envelope && envelope.data;
-              if (patch && typeof patch === 'object') {
-                const merged = Object.assign({}, lockState, patch, {
-                  operatorPin: patch.operatorPin || cfg.operatorPin,
-                  adminPin: patch.adminPin || cfg.adminPin,
-                });
-                if (typeof merged.isLocked === 'boolean') {
-                  setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
-                  applyIncomingRemoteLockState(merged, true);
-                }
-              }
-            } catch (_parseErr) {}
-          });
-          sseSource.onerror = function () {
-            setSyncStatusLabels('Polling Firebase • ' + channelKey, false);
-          };
-        } catch (_e) {}
+      function getFirebaseCalibrationUrl(key) {
+        return RTDB_BASE_URL + '/lesso_tz_control/' + encodeURIComponent(sanitizeChannelKey(key)) + '/calibration.json';
       }
 
       function setSyncStatusLabels(statusText, isLive) {
@@ -1091,6 +1055,56 @@
         }
       }
 
+      function applyIncomingRemoteCalibration(incomingCal, notifyUser) {
+        if (!incomingCal || typeof incomingCal.offset12 !== 'number') return;
+        const incomingTs = Number(incomingCal.updatedAt) || 0;
+        if (incomingTs > 0 && calibrationUpdatedAt > 0 && incomingTs <= calibrationUpdatedAt) return;
+
+        const nextOffset = Number(incomingCal.offset12);
+        if (!Number.isFinite(nextOffset)) return;
+        const changed = Number(cfg.offset12) !== nextOffset;
+
+        cfg.offset12 = nextOffset;
+        if (typeof incomingCal.slotWidth === 'number' && incomingCal.slotWidth > 0) cfg.slotWidth = Number(incomingCal.slotWidth);
+        if (typeof incomingCal.endMargin === 'number' && incomingCal.endMargin >= 0) cfg.endMargin = Number(incomingCal.endMargin);
+        if (incomingTs > 0) calibrationUpdatedAt = incomingTs;
+        saveCfgLocally(cfg);
+
+        const offsetInput = document.getElementById('adminOffset12');
+        if (offsetInput && document.activeElement !== offsetInput) {
+          offsetInput.value = cfg.offset12.toFixed(1);
+        }
+        const eqOffset = document.getElementById('eqOffset');
+        if (eqOffset) eqOffset.textContent = cfg.offset12.toFixed(1);
+
+        recalculateAndRender();
+        if (changed && notifyUser) {
+          showToast('Saw 1–2 offset updated live: ' + cfg.offset12.toFixed(1) + ' mm', 'info');
+        }
+      }
+
+      async function pushLiveCalibrationState() {
+        const nowTs = Date.now();
+        calibrationUpdatedAt = nowTs;
+        const payload = {
+          offset12: Number(cfg.offset12),
+          slotWidth: Number(cfg.slotWidth),
+          endMargin: Number(cfg.endMargin),
+          updatedAt: nowTs,
+        };
+        saveCfgLocally(cfg);
+        try {
+          const res = await fetch(getFirebaseCalibrationUrl(channelKey), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          return res.ok;
+        } catch (_e) {
+          return false;
+        }
+      }
+
       async function pushLiveLockState(nextLocked, nextReason) {
         const nowTs = Date.now();
         const payload = {
@@ -1116,7 +1130,7 @@
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
           const res = await fetch(getFirebaseChannelUrl(channelKey), {
-            method: 'PUT',
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
             signal: controller ? controller.signal : undefined,
@@ -1150,6 +1164,9 @@
             if (data && typeof data.isLocked === 'boolean') {
               applyIncomingRemoteLockState(data, notifyOnChange);
             }
+            if (data && data.calibration && typeof data.calibration.offset12 === 'number') {
+              applyIncomingRemoteCalibration(data.calibration, notifyOnChange);
+            }
             return;
           }
         } catch (_e) {}
@@ -1163,6 +1180,52 @@
         }
       }
 
+      function startLiveEventStream() {
+        if (typeof EventSource === 'undefined') return;
+        if (sseSource) {
+          try { sseSource.close(); } catch (_e) {}
+          sseSource = null;
+        }
+        try {
+          sseSource = new EventSource(getFirebaseChannelUrl(channelKey));
+          sseSource.addEventListener('put', function (ev) {
+            try {
+              const envelope = JSON.parse(ev.data);
+              const data = envelope && envelope.data;
+              if (data && typeof data.isLocked === 'boolean') {
+                setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
+                applyIncomingRemoteLockState(data, true);
+              }
+              if (data && data.calibration && typeof data.calibration.offset12 === 'number') {
+                applyIncomingRemoteCalibration(data.calibration, true);
+              }
+            } catch (_parseErr) {}
+          });
+          sseSource.addEventListener('patch', function (ev) {
+            try {
+              const envelope = JSON.parse(ev.data);
+              const patch = envelope && envelope.data;
+              if (patch && typeof patch === 'object') {
+                const merged = Object.assign({}, lockState, patch, {
+                  operatorPin: patch.operatorPin || cfg.operatorPin,
+                  adminPin: patch.adminPin || cfg.adminPin,
+                });
+                if (typeof merged.isLocked === 'boolean') {
+                  setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
+                  applyIncomingRemoteLockState(merged, true);
+                }
+                if (patch.calibration && typeof patch.calibration.offset12 === 'number') {
+                  applyIncomingRemoteCalibration(patch.calibration, true);
+                }
+              }
+            } catch (_parseErr) {}
+          });
+          sseSource.onerror = function () {
+            setSyncStatusLabels('Polling Firebase • ' + channelKey, false);
+          };
+        } catch (_e) {}
+      }
+
       window.applyLiveChannelKey = async function () {
         if (state.role !== 'admin') return;
         const input = document.getElementById('adminChannelKeyInput');
@@ -1173,6 +1236,7 @@
         } catch (_e) {}
         startLiveEventStream();
         const ok = await pushLiveLockState(lockState.isLocked, lockState.reason);
+        await pushLiveCalibrationState();
         showToast(
           ok ? 'Synced live state to channel ' + channelKey : 'Saved locally; check internet to sync ' + channelKey,
           ok ? 'success' : 'warning'
@@ -1217,6 +1281,7 @@
               if (state.role === 'admin' && state.isAuthenticated) {
                 populateAdminControls();
               }
+              recalculateAndRender();
             } catch (_e) {}
           }
         });
@@ -1260,12 +1325,13 @@
         cfg.adminPin = newAdminPin;
 
         saveCfgLocally(cfg);
-        const ok = await pushLiveLockState(lockState.isLocked, lockState.reason);
+        const lockOk = await pushLiveLockState(lockState.isLocked, lockState.reason);
+        const calOk = await pushLiveCalibrationState();
         populateAdminControls();
         recalculateAndRender();
         showToast(
-          ok ? 'Saved & synced Master PINs to all devices' : 'Saved locally (check internet to sync PINs)',
-          ok ? 'success' : 'warning'
+          lockOk && calOk ? 'Saved & synced offset ' + cfg.offset12.toFixed(1) + ' mm' : 'Saved locally (check Firebase rules)',
+          lockOk && calOk ? 'success' : 'warning'
         );
       };
 
@@ -1278,6 +1344,7 @@
           adminPin: preservedAdminPin,
         });
         saveCfgLocally(cfg);
+        await pushLiveCalibrationState();
         populateAdminControls();
         recalculateAndRender();
         showToast('Factory calibration restored (PINs kept)', 'info');
@@ -1383,39 +1450,26 @@
 
         if (isPwaStandalone()) {
           label.textContent = 'Installed';
-          btn.className =
-            'px-2.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition-all';
+          btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition-all';
           if (loginBtn) loginBtn.classList.add('hidden');
           if (box) box.classList.add('hidden');
           if (sub) sub.textContent = 'Running in installed standalone app mode';
         } else {
           label.textContent = deferredPwaPrompt ? 'Install App' : 'Install';
-          btn.className =
-            'px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all';
+          btn.className = 'px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all';
           if (loginBtn) loginBtn.classList.remove('hidden');
-          if (loginLabel) {
-            loginLabel.textContent = deferredPwaPrompt ? 'Tap to Install App Now' : 'Install App to Home Screen';
-          }
+          if (loginLabel) loginLabel.textContent = deferredPwaPrompt ? 'Tap to Install App Now' : 'Install App to Home Screen';
           if (box) box.classList.toggle('hidden', !deferredPwaPrompt);
-          if (sub) {
-            sub.textContent = deferredPwaPrompt
-              ? 'One-tap device installation available'
-              : 'Add app icon to Home Screen or App Drawer';
-          }
+          if (sub) sub.textContent = deferredPwaPrompt ? 'One-tap device installation available' : 'Add app icon to Home Screen or App Drawer';
         }
       }
 
       function initPwa() {
         const icon192 = buildPwaIconDataUrl(192);
         const appleIcon = document.getElementById('pwaAppleIcon');
-        if (appleIcon && icon192) {
-          appleIcon.setAttribute('href', icon192);
-        }
+        if (appleIcon && icon192) appleIcon.setAttribute('href', icon192);
 
-        if (
-          'serviceWorker' in navigator &&
-          (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
-        ) {
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
         }
 
@@ -1435,7 +1489,6 @@
         if (window.matchMedia) {
           window.matchMedia('(display-mode: standalone)').addEventListener('change', refreshPwaInstallUI);
         }
-
         refreshPwaInstallUI();
       }
 
@@ -1763,24 +1816,10 @@
         }
 
         return {
-          minP: minP,
-          maxP: maxP,
-          L_pipe: L_pipe,
-          W_slot: W_slot,
-          G_gap: G_gap,
-          M_end: M_end,
-          Ref_1: Ref_1,
-          L_work: L_work,
-          P: P,
-          N: N,
-          T_rem: T_rem,
-          N_single: N_single,
-          N_1: N_1,
-          N_2: N_2,
-          saw2StartLoc: saw2StartLoc,
-          saw2Init: saw2Init,
-          doubleAllowed: doubleAllowed,
-          singleSteps: singleSteps,
+          minP: minP, maxP: maxP, L_pipe: L_pipe, W_slot: W_slot, G_gap: G_gap,
+          M_end: M_end, Ref_1: Ref_1, L_work: L_work, P: P, N: N, T_rem: T_rem,
+          N_single: N_single, N_1: N_1, N_2: N_2, saw2StartLoc: saw2StartLoc,
+          saw2Init: saw2Init, doubleAllowed: doubleAllowed, singleSteps: singleSteps,
           doubleSteps: doubleSteps,
         };
       }
@@ -1788,24 +1827,18 @@
       function fmt(num, decimals) {
         const dec = typeof decimals === 'number' ? decimals : 1;
         if (num === null || num === undefined || isNaN(num)) return '—';
-        return Number(num).toLocaleString('en-US', {
-          minimumFractionDigits: dec,
-          maximumFractionDigits: dec,
-        });
+        return Number(num).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
       }
 
       window.onMachineInputChange = function () {
         const pipeEl = document.getElementById('inputPipeLength');
         const gapEl = document.getElementById('inputGap');
         const refEl = document.getElementById('inputSaw1Ref');
-
         let pipeVal = parseFloat(pipeEl.value);
         if (isNaN(pipeVal)) pipeVal = cfg.minPipe;
-
         state.pipeLength = pipeVal;
         state.gapDistance = isNaN(parseFloat(gapEl.value)) ? 0 : parseFloat(gapEl.value);
         state.saw1Datum = isNaN(parseFloat(refEl.value)) ? 0 : parseFloat(refEl.value);
-
         updatePresetChipsHighlight(pipeVal);
         recalculateAndRender();
       };
@@ -1831,11 +1864,9 @@
         state.pipeLength = 3000;
         state.gapDistance = 40.0;
         state.saw1Datum = 77.4;
-
         document.getElementById('inputPipeLength').value = 3000;
         document.getElementById('inputGap').value = '40.0';
         document.getElementById('inputSaw1Ref').value = '77.4';
-
         updatePresetChipsHighlight(3000);
         recalculateAndRender();
         showToast('Reset to 3,000 mm benchmark defaults', 'info');
@@ -1847,12 +1878,10 @@
         const inactiveBtn = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
         const activeTab = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition-all';
         const inactiveTab = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all';
-
         document.getElementById('inlineBtnDouble').className = mode === 'double' ? activeBtn : inactiveBtn;
         document.getElementById('inlineBtnSingle').className = mode === 'single' ? activeBtn : inactiveBtn;
         document.getElementById('btnScheduleDouble').className = mode === 'double' ? activeTab : inactiveTab;
         document.getElementById('btnScheduleSingle').className = mode === 'single' ? activeTab : inactiveTab;
-
         recalculateAndRender();
       };
 
@@ -1913,47 +1942,33 @@
         renderInlineStepTable(k);
         renderStepsCards(k);
         renderPipeDiagram(k);
-        if (state.role === 'admin') {
-          renderAdminLookupTable(k);
-        }
+        if (state.role === 'admin') renderAdminLookupTable(k);
       }
 
       function renderInlineStepTable(k) {
         const container = document.getElementById('inlineStepsTableContainer');
         document.getElementById('inlinePipeBadge').textContent = fmt(k.L_pipe, 0) + ' mm';
-
         if (k.N === 0) {
           container.innerHTML = '<div class="p-4 text-center text-xs text-slate-400 bg-industrial-950/60">Increase pipe length to fit at least one slot.</div>';
           return;
         }
-
         if (state.scheduleMode === 'double') {
-          document.getElementById('inlineStepSubtitle').textContent = k.doubleAllowed
-            ? 'Double-Saw: Saw 1 (#1–#' + k.N_1 + ') & Saw 2 (#' + k.saw2StartLoc + '–#' + k.N + ')'
-            : 'Short pipe — switch to Single-Saw Steps';
-
+          document.getElementById('inlineStepSubtitle').textContent = k.doubleAllowed ? 'Double-Saw: Saw 1 (#1–#' + k.N_1 + ') & Saw 2 (#' + k.saw2StartLoc + '–#' + k.N + ')' : 'Short pipe — switch to Single-Saw Steps';
           if (!k.doubleAllowed) {
             container.innerHTML = '<div class="p-4 bg-amber-500/10 text-center space-y-1.5"><div class="text-xs font-extrabold text-amber-300 uppercase">Single-Saw Mode Only</div><p class="text-[11px] text-slate-300">Tap <strong class="text-white">Single-Saw Steps</strong> above to view all ' + k.N_single + ' steps for Saw 1.</p></div>';
             return;
           }
-
           const rowsHtml = k.doubleSteps.map(function (r) {
-            return '<tr>' +
-              '<td class="py-2.5 px-2.5 font-bold text-white border-r border-slate-800/70">#' + r.step + '</td>' +
+            return '<tr><td class="py-2.5 px-2.5 font-bold text-white border-r border-slate-800/70">#' + r.step + '</td>' +
               '<td class="py-2.5 px-2.5 border-r border-slate-800/70"><div class="text-[10px] text-sky-400 font-semibold">Loc #' + r.loc1 + '</div><div class="text-xs font-bold text-white">' + fmt(r.s1Start) + '</div><div class="text-[10px] text-slate-400">End ' + fmt(r.s1End) + '</div></td>' +
-              '<td class="py-2.5 px-2.5">' + (r.hasSaw2
-                ? '<div class="text-[10px] text-emerald-400 font-semibold">Loc #' + r.loc2 + '</div><div class="text-xs font-bold text-white">' + fmt(r.s2Start) + '</div><div class="text-[10px] text-slate-400">End ' + fmt(r.s2End) + '</div>'
-                : '<span class="text-[11px] text-slate-500">Idle (Odd N)</span>') + '</td>' +
-              '</tr>';
+              '<td class="py-2.5 px-2.5">' + (r.hasSaw2 ? '<div class="text-[10px] text-emerald-400 font-semibold">Loc #' + r.loc2 + '</div><div class="text-xs font-bold text-white">' + fmt(r.s2Start) + '</div><div class="text-[10px] text-slate-400">End ' + fmt(r.s2End) + '</div>' : '<span class="text-[11px] text-slate-500">Idle (Odd N)</span>') + '</td></tr>';
           }).join('');
-
           container.innerHTML = '<table class="w-full text-left border-collapse font-mono text-xs"><thead><tr class="bg-industrial-950 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2.5 px-2.5 border-r border-slate-800/70">Step</th><th class="py-2.5 px-2.5 text-sky-400 border-r border-slate-800/70">Saw 1 (mm)</th><th class="py-2.5 px-2.5 text-emerald-400">Saw 2 (mm)</th></tr></thead><tbody class="divide-y divide-slate-800/80 bg-industrial-900/50">' + rowsHtml + '</tbody></table>';
         } else {
           document.getElementById('inlineStepSubtitle').textContent = 'Single-Saw: All ' + k.N_single + ' locations on Saw 1';
           const rowsHtml = k.singleSteps.map(function (r) {
             return '<tr><td class="py-2.5 px-2.5 font-bold text-white border-r border-slate-800/70">#' + r.step + '</td><td class="py-2.5 px-2.5 text-sky-300 font-bold border-r border-slate-800/70">' + fmt(r.saw1Start) + ' mm</td><td class="py-2.5 px-2.5 text-slate-300">' + fmt(r.saw1End) + ' mm</td></tr>';
           }).join('');
-
           container.innerHTML = '<table class="w-full text-left border-collapse font-mono text-xs"><thead><tr class="bg-industrial-950 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800"><th class="py-2.5 px-2.5 border-r border-slate-800/70">Step / Loc</th><th class="py-2.5 px-2.5 text-sky-400 border-r border-slate-800/70">Saw 1 Start</th><th class="py-2.5 px-2.5 text-slate-300">Saw 1 End</th></tr></thead><tbody class="divide-y divide-slate-800/80 bg-industrial-900/50">' + rowsHtml + '</tbody></table>';
         }
       }
@@ -1961,36 +1976,24 @@
       function renderStepsCards(k) {
         const container = document.getElementById('stepsListContainer');
         document.getElementById('schedulePipePill').textContent = fmt(k.L_pipe, 0) + ' mm';
-
         if (k.N === 0) {
           container.innerHTML = '<div class="p-6 rounded-3xl bg-industrial-800/70 border border-slate-700 text-center text-xs text-slate-400">Increase pipe length to fit at least one slot.</div>';
           return;
         }
-
         if (state.scheduleMode === 'double') {
           document.getElementById('scheduleHeaderTitle').textContent = 'Synchronized Dual-Saw Steps';
-          document.getElementById('scheduleHeaderSub').textContent = k.doubleAllowed
-            ? 'Saw 1 (Loc #1–#' + k.N_1 + ') & Saw 2 (Loc #' + k.saw2StartLoc + '–#' + k.N + ')'
-            : 'Short pipe limit — switch to Single-Saw Schedule';
-
+          document.getElementById('scheduleHeaderSub').textContent = k.doubleAllowed ? 'Saw 1 (Loc #1–#' + k.N_1 + ') & Saw 2 (Loc #' + k.saw2StartLoc + '–#' + k.N + ')' : 'Short pipe limit — switch to Single-Saw Schedule';
           if (!k.doubleAllowed) {
             container.innerHTML = '<div class="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/35 text-center space-y-2"><div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Single-Saw Mode Required</div><p class="text-xs text-slate-300 leading-relaxed">For a ' + fmt(k.L_pipe, 0) + ' mm pipe, run <strong class="text-white">Single-Saw Schedule</strong> above.</p></div>';
             return;
           }
-
           container.innerHTML = k.doubleSteps.map(function (row) {
-            return '<div class="bg-industrial-800/85 border border-slate-700/80 rounded-2xl p-3.5 shadow-sm">' +
-              '<div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/60"><span class="text-xs font-extrabold text-white">CYCLE STEP ' + row.step + '</span><span class="text-[11px] font-mono text-slate-400">Loc #' + row.loc1 + (row.hasSaw2 ? ' & Loc #' + row.loc2 : ' (Saw 1 Only)') + '</span></div>' +
-              '<div class="grid grid-cols-2 gap-2.5"><div class="bg-industrial-950/90 rounded-xl p-2.5 border border-sky-500/25"><div class="text-[10px] font-bold text-sky-400 uppercase mb-1">Saw 1 • Loc #' + row.loc1 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s1Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s1End) + ' mm</div></div>' +
-              (row.hasSaw2
-                ? '<div class="bg-industrial-950/90 rounded-xl p-2.5 border border-emerald-500/25"><div class="text-[10px] font-bold text-emerald-400 uppercase mb-1">Saw 2 • Loc #' + row.loc2 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s2Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s2End) + ' mm</div></div>'
-                : '<div class="bg-industrial-950/50 rounded-xl p-2.5 border border-slate-800 flex items-center justify-center"><span class="text-[11px] font-mono text-slate-500">Saw 2 Idle (Odd N)</span></div>') +
-              '</div></div>';
+            return '<div class="bg-industrial-800/85 border border-slate-700/80 rounded-2xl p-3.5 shadow-sm"><div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/60"><span class="text-xs font-extrabold text-white">CYCLE STEP ' + row.step + '</span><span class="text-[11px] font-mono text-slate-400">Loc #' + row.loc1 + (row.hasSaw2 ? ' & Loc #' + row.loc2 : ' (Saw 1 Only)') + '</span></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-industrial-950/90 rounded-xl p-2.5 border border-sky-500/25"><div class="text-[10px] font-bold text-sky-400 uppercase mb-1">Saw 1 • Loc #' + row.loc1 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s1Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s1End) + ' mm</div></div>' +
+              (row.hasSaw2 ? '<div class="bg-industrial-950/90 rounded-xl p-2.5 border border-emerald-500/25"><div class="text-[10px] font-bold text-emerald-400 uppercase mb-1">Saw 2 • Loc #' + row.loc2 + '</div><div class="text-sm font-mono font-extrabold text-white">' + fmt(row.s2Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400 mt-0.5">End: ' + fmt(row.s2End) + ' mm</div></div>' : '<div class="bg-industrial-950/50 rounded-xl p-2.5 border border-slate-800 flex items-center justify-center"><span class="text-[11px] font-mono text-slate-500">Saw 2 Idle (Odd N)</span></div>') + '</div></div>';
           }).join('');
         } else {
           document.getElementById('scheduleHeaderTitle').textContent = 'Single-Saw Sequential Steps';
           document.getElementById('scheduleHeaderSub').textContent = 'Saw 1 cutting all ' + k.N_single + ' locations sequentially';
-
           container.innerHTML = k.singleSteps.map(function (row) {
             return '<div class="bg-industrial-800/85 border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center font-mono text-xs font-extrabold text-sky-300">#' + row.step + '</div><div><div class="text-xs font-bold text-white">Location #' + row.loc + '</div><div class="text-[11px] font-mono text-slate-400">Pipe: ' + fmt(row.pipeStart, 0) + '–' + fmt(row.pipeEnd, 0) + ' mm</div></div></div><div class="text-right"><div class="text-xs font-mono font-extrabold text-sky-300">' + fmt(row.saw1Start) + ' mm</div><div class="text-[10px] font-mono text-slate-400">to ' + fmt(row.saw1End) + ' mm</div></div></div>';
           }).join('');
@@ -2001,42 +2004,20 @@
         const svg = document.getElementById('pipeSchematicSvg');
         document.getElementById('diagramSubtitle').textContent = fmt(k.L_pipe, 0) + ' mm Pipe • ' + k.N + ' Slotted Zone' + (k.N === 1 ? '' : 's');
         document.getElementById('diagramModeBadge').textContent = k.doubleAllowed ? 'Dual-Saw' : 'Single-Saw';
-        document.getElementById('diagramModeBadge').className = k.doubleAllowed
-          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-          : 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30';
-
+        document.getElementById('diagramModeBadge').className = k.doubleAllowed ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30';
         document.getElementById('diagLeadMargin').textContent = '0.0 – ' + fmt(k.M_end) + ' mm';
         document.getElementById('diagWorkEnvelope').textContent = fmt(k.M_end) + ' – ' + fmt(k.L_pipe - k.M_end) + ' mm';
         document.getElementById('diagTailAllowance').textContent = fmt(k.T_rem) + ' mm';
         document.getElementById('diagTrailMargin').textContent = fmt(k.L_pipe - k.M_end) + ' – ' + fmt(k.L_pipe) + ' mm';
-
-        const W = 420;
-        const pipeX = 16;
-        const pipeW = W - 32;
-        const pipeY = 78;
-        const pipeH = 54;
-        const scale = pipeW / k.L_pipe;
-        const leadW = k.M_end * scale;
-        const trailX = pipeX + (k.L_pipe - k.M_end) * scale;
-        const trailW = k.M_end * scale;
-
+        const W = 420, pipeX = 16, pipeW = W - 32, pipeY = 78, pipeH = 54, scale = pipeW / k.L_pipe;
+        const leadW = k.M_end * scale, trailX = pipeX + (k.L_pipe - k.M_end) * scale, trailW = k.M_end * scale;
         let slotsSvg = '';
         for (let i = 1; i <= k.N; i++) {
-          const slotPipeStart = k.M_end + (i - 1) * k.P;
-          const sx = pipeX + slotPipeStart * scale;
-          const sw = Math.max(3, k.W_slot * scale);
+          const slotPipeStart = k.M_end + (i - 1) * k.P, sx = pipeX + slotPipeStart * scale, sw = Math.max(3, k.W_slot * scale);
           const isSaw2 = k.doubleAllowed && i > k.N_1;
-          const fill = isSaw2 ? '#10b981' : '#0ea5e9';
-          const stroke = isSaw2 ? '#6ee7b7' : '#7dd3fc';
-          slotsSvg += '<rect x="' + sx.toFixed(2) + '" y="' + (pipeY + 4) + '" width="' + sw.toFixed(2) + '" height="' + (pipeH - 8) + '" rx="3" fill="' + fill + '" fill-opacity="0.88" stroke="' + stroke + '" stroke-width="0.8" />';
+          slotsSvg += '<rect x="' + sx.toFixed(2) + '" y="' + (pipeY + 4) + '" width="' + sw.toFixed(2) + '" height="' + (pipeH - 8) + '" rx="3" fill="' + (isSaw2 ? '#10b981' : '#0ea5e9') + '" fill-opacity="0.88" stroke="' + (isSaw2 ? '#6ee7b7' : '#7dd3fc') + '" stroke-width="0.8" />';
         }
-
-        svg.innerHTML =
-          '<rect x="' + pipeX + '" y="' + pipeY + '" width="' + pipeW + '" height="' + pipeH + '" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" />' +
-          '<rect x="' + pipeX + '" y="' + pipeY + '" width="' + leadW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" />' +
-          '<rect x="' + trailX.toFixed(2) + '" y="' + pipeY + '" width="' + trailW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" />' +
-          slotsSvg +
-          '<text x="' + (W / 2) + '" y="185" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10" font-weight="700">L_pipe = ' + fmt(k.L_pipe, 0) + ' mm | Work Area = ' + fmt(k.L_work, 0) + ' mm</text>';
+        svg.innerHTML = '<rect x="' + pipeX + '" y="' + pipeY + '" width="' + pipeW + '" height="' + pipeH + '" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" /><rect x="' + pipeX + '" y="' + pipeY + '" width="' + leadW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" /><rect x="' + trailX.toFixed(2) + '" y="' + pipeY + '" width="' + trailW.toFixed(2) + '" height="' + pipeH + '" rx="5" fill="#f43f5e" fill-opacity="0.28" stroke="#fb7185" stroke-width="1" />' + slotsSvg + '<text x="' + (W / 2) + '" y="185" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono" font-size="10" font-weight="700">L_pipe = ' + fmt(k.L_pipe, 0) + ' mm | Work Area = ' + fmt(k.L_work, 0) + ' mm</text>';
       }
 
       function populateAdminControls() {
@@ -2060,9 +2041,7 @@
           const work = Math.max(0, len - 2 * cfg.endMargin);
           const P = cfg.slotWidth + currentK.G_gap;
           const N = work < cfg.slotWidth ? 0 : Math.floor((work + currentK.G_gap) / P);
-          const N1 = Math.ceil(N / 2);
-          const N2 = Math.floor(N / 2);
-          const s2Loc = N1 + 1;
+          const N1 = Math.ceil(N / 2), N2 = Math.floor(N / 2), s2Loc = N1 + 1;
           const s2Init = N2 > 0 ? ((currentK.Ref_1 + (s2Loc - 1) * P) - cfg.offset12) : null;
           const validDual = N2 > 0 && s2Init >= 0;
           rows.push('<tr><td class="py-2 px-2.5 text-white">' + len.toLocaleString() + '</td><td class="py-2 px-2 text-center text-slate-300">' + N + ' (' + N1 + '/' + N2 + ')</td><td class="py-2 px-2 text-sky-300">' + fmt(currentK.Ref_1) + '</td><td class="py-2 px-2.5 ' + (validDual ? 'text-emerald-300' : 'text-amber-400') + '">' + (validDual ? 'Loc#' + s2Loc + ': ' + fmt(s2Init) : 'Single Only') + '</td></tr>');
