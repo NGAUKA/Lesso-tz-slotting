@@ -161,9 +161,7 @@
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- LOGIN SCREEN                                                          -->
-    <!-- ===================================================================== -->
+    <!-- LOGIN SCREEN -->
     <section id="loginScreen" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-industrial-950 via-industrial-900 to-industrial-950 animate-view">
       <div class="pt-3">
         <div class="flex items-center justify-between mb-5">
@@ -288,9 +286,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- MAIN APPLICATION                                                      -->
-    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION -->
     <section id="mainApp" class="hidden flex-1 flex flex-col h-full overflow-hidden">
 
       <header class="px-4 py-3 bg-industrial-950/95 border-b border-slate-800 flex items-center justify-between shrink-0 z-20">
@@ -850,7 +846,7 @@
     </section>
   </div>
 
-  <!-- Standard Self-Contained Script with CORS-Safe Cross-Device Kill Switch Sync -->
+  <!-- Firebase Realtime Database Real-Time Sync -->
   <script>
     (function () {
       const DEFAULT_LOCKED = false;
@@ -860,6 +856,7 @@
       const STORAGE_LOCK_CACHE_PREFIX = 'lesso_tz_live_lock_v2_';
       const STORAGE_CFG_KEY = 'lesso_tz_saved_cfg_v2';
       const POLL_INTERVAL_MS = 2500;
+      const RTDB_BASE_URL = 'https://lesso-tz-slotting-default-rtdb.firebaseio.com';
 
       const FACTORY_DEFAULTS = {
         slotWidth: 288.0,
@@ -955,10 +952,8 @@
         return cleaned || DEFAULT_CHANNEL_KEY;
       }
 
-      // Simple CORS-safe ntfy.sh endpoint (NO custom request headers, so browsers never block with preflight!)
-      function getNtfyTopicUrl(key) {
-        const topic = 'lesso_tz_slotting_ctrl_' + key.toLowerCase();
-        return 'https://ntfy.sh/' + encodeURIComponent(topic);
+      function getFirebaseChannelUrl(key) {
+        return RTDB_BASE_URL + '/lesso_tz_control/' + encodeURIComponent(sanitizeChannelKey(key)) + '.json';
       }
 
       let sseSource = null;
@@ -970,23 +965,35 @@
           sseSource = null;
         }
         try {
-          sseSource = new EventSource(getNtfyTopicUrl(channelKey) + '/sse?since=12h');
-          sseSource.onopen = function () {
-            setSyncStatusLabels('Cloud LIVE (SSE) • ' + channelKey, true);
-          };
-          sseSource.onmessage = function (ev) {
+          sseSource = new EventSource(getFirebaseChannelUrl(channelKey));
+          sseSource.addEventListener('put', function (ev) {
             try {
               const envelope = JSON.parse(ev.data);
-              if (envelope && envelope.message) {
-                const parsed = JSON.parse(envelope.message);
-                if (parsed && typeof parsed.isLocked === 'boolean') {
-                  applyIncomingRemoteLockState(parsed, true);
+              const data = envelope && envelope.data;
+              if (data && typeof data.isLocked === 'boolean') {
+                setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
+                applyIncomingRemoteLockState(data, true);
+              }
+            } catch (_parseErr) {}
+          });
+          sseSource.addEventListener('patch', function (ev) {
+            try {
+              const envelope = JSON.parse(ev.data);
+              const patch = envelope && envelope.data;
+              if (patch && typeof patch === 'object') {
+                const merged = Object.assign({}, lockState, patch, {
+                  operatorPin: patch.operatorPin || cfg.operatorPin,
+                  adminPin: patch.adminPin || cfg.adminPin,
+                });
+                if (typeof merged.isLocked === 'boolean') {
+                  setSyncStatusLabels('Firebase LIVE • ' + channelKey, true);
+                  applyIncomingRemoteLockState(merged, true);
                 }
               }
             } catch (_parseErr) {}
-          };
+          });
           sseSource.onerror = function () {
-            setSyncStatusLabels('Reconnecting... • ' + channelKey, false);
+            setSyncStatusLabels('Polling Firebase • ' + channelKey, false);
           };
         } catch (_e) {}
       }
@@ -1106,37 +1113,22 @@
           } catch (_e) {}
         }
 
-        const msgBody = JSON.stringify(payload);
-
-        // 1) Primary: standard CORS-safe POST (ntfy.sh accepts plain body with zero custom headers)
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 7000) : null;
-          const res = await fetch(getNtfyTopicUrl(channelKey), {
-            method: 'POST',
-            body: msgBody,
+          const res = await fetch(getFirebaseChannelUrl(channelKey), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
             signal: controller ? controller.signal : undefined,
           });
           if (timeoutId) clearTimeout(timeoutId);
 
           if (res.ok) {
-            setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
+            setSyncStatusLabels('Firebase Synced • ' + channelKey, true);
             return true;
           }
         } catch (_e) {}
-
-        // 2) Fallback: GET publish with query param
-        try {
-          const encodedMsg = encodeURIComponent(msgBody);
-          const res2 = await fetch(getNtfyTopicUrl(channelKey) + '/publish?message=' + encodedMsg, {
-            method: 'GET',
-            cache: 'no-store',
-          });
-          if (res2.ok || res2.type === 'opaque') {
-            setSyncStatusLabels('Cloud Synced • ' + channelKey, true);
-            return true;
-          }
-        } catch (_e2) {}
 
         setSyncStatusLabels('Offline / Failed Push • ' + channelKey, false);
         return false;
@@ -1146,34 +1138,18 @@
         try {
           const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
           const timeoutId = controller ? setTimeout(function () { controller.abort(); }, 5000) : null;
-          const res = await fetch(getNtfyTopicUrl(channelKey) + '/json?poll=1&since=12h&_t=' + Date.now(), {
+          const res = await fetch(getFirebaseChannelUrl(channelKey) + '?t=' + Date.now(), {
             cache: 'no-store',
             signal: controller ? controller.signal : undefined,
           });
           if (timeoutId) clearTimeout(timeoutId);
 
           if (res.ok) {
-            const rawText = await res.text();
-            setSyncStatusLabels('Cloud Connected • ' + channelKey, true);
+            const data = await res.json();
+            setSyncStatusLabels('Firebase Connected • ' + channelKey, true);
 
-            if (rawText && rawText.trim()) {
-              const lines = rawText.trim().split('\n');
-              let latestPayload = null;
-              for (let i = lines.length - 1; i >= 0; i--) {
-                try {
-                  const envelope = JSON.parse(lines[i]);
-                  if (envelope && envelope.message) {
-                    const parsed = JSON.parse(envelope.message);
-                    if (parsed && typeof parsed.isLocked === 'boolean') {
-                      latestPayload = parsed;
-                      break;
-                    }
-                  }
-                } catch (_parseErr) {}
-              }
-              if (latestPayload) {
-                applyIncomingRemoteLockState(latestPayload, notifyOnChange);
-              }
+            if (data && typeof data.isLocked === 'boolean') {
+              applyIncomingRemoteLockState(data, notifyOnChange);
             }
             return;
           }
